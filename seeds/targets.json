@@ -33,7 +33,8 @@
     "baseUrl": "https://posthink.com.br",
     "blogBasePath": "/blog",
     "authorUrl": "https://posthink.com.br",
-    "blogDescription": "Auditoria de perfil, constância e escrita no LinkedIn: guias práticos do Posthink para quem publica com o próprio nome.",
+    "blogTitle": "Blog do Posthink: auditoria e conteúdo no LinkedIn",
+    "blogDescription": "Auditoria de perfil e conteúdo no LinkedIn para agências, ghost writers e profissionais: guias práticos do Posthink, em português.",
     "productPaths": [],
     "shellFile": "seeds/shell-posthink.json",
     "tokenEnv": "GITHUB_TOKEN_POSTHINK"

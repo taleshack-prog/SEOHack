@@ -151,6 +151,32 @@ test('índice usa a descrição do destino, não um texto fixo', () => {
   assert.match(semCampo, /<meta name="description" content="Artigos do blog Posthink\.">/);
 });
 
+test('índice usa o título do destino e repete título e descrição no Open Graph', () => {
+  const html = renderIndex({ articles: publicados, shell, site: { ...site, name: 'Posthink',
+    blogTitle: 'Blog do Posthink: auditoria & LinkedIn', blogDescription: 'Auditoria de perfil no LinkedIn.' } });
+  assert.match(html, /<title>Blog do Posthink: auditoria &amp; LinkedIn<\/title>/);
+  assert.match(html, /<meta property="og:title" content="Blog do Posthink: auditoria &amp; LinkedIn">/);
+  assert.match(html, /<meta property="og:description" content="Auditoria de perfil no LinkedIn\.">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/hacktechfarm\.com\.br\/blog">/);
+  // o tema aparece também para quem lê a página, logo abaixo do <h1>
+  assert.match(html, /<h1>Blog<\/h1>\n<p>Auditoria de perfil no LinkedIn\.<\/p>/);
+  // sem título próprio, continua o de antes
+  const sem = renderIndex({ articles: publicados, shell, site: { ...site, name: 'Posthink' } });
+  assert.match(sem, /<title>Blog · Posthink<\/title>/);
+  assert.match(sem, /<h1>Blog<\/h1>\n<article>/);
+});
+
+test('o destino do Posthink fala de auditoria e LinkedIn, não do hub', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const alvos = JSON.parse(await readFile(new URL('../seeds/targets.json', import.meta.url), 'utf8'));
+  const p = alvos['posthink.com.br'];
+  assert.match(p.blogTitle, /Posthink/);
+  assert.match(p.blogDescription, /[Aa]uditoria/);
+  assert.match(p.blogDescription, /LinkedIn/);
+  assert.ok(p.blogDescription.length <= 160, `descrição com ${p.blogDescription.length} caracteres`);
+  assert.ok(!/SaaS|Web3/.test(p.blogDescription + p.blogTitle), 'texto do hub no Posthink');
+});
+
 test('índice vazio não quebra', () => {
   const html = renderIndex({ articles: [], site, shell });
   assert.match(html, /Em breve/);

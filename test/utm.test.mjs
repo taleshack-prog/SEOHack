@@ -62,3 +62,9 @@ test('o shell do hub carrega o Vercel Web Analytics por arquivo, sem inline', as
   assert.match(shell.bodyEnd, /<script src="\/_vercel\/insights\/script\.js" defer><\/script>/);
   assert.doesNotMatch(shell.bodyEnd, /<script>/, 'script inline quebra a CSP script-src self do hub');
 });
+
+test('link antigo do Asphalt Hoops no endereço da Vercel também ganha UTM', () => {
+  const u = new URL(comUtm('https://asphalt-hoops-pwa.vercel.app', hub));
+  assert.equal(u.searchParams.get('utm_campaign'), 'asphalthoops');
+  assert.equal(u.searchParams.get('utm_source'), 'hub');
+});

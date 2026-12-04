@@ -20,7 +20,8 @@
       "/galeria",
       "/contato"
     ],
-    "shellFile": "seeds/site-shell.json"
+    "shellFile": "seeds/site-shell.json",
+    "utmSource": "hub"
   },
   "posthink.com.br": {
     "_nota": "Monorepo: backend Python na raiz, site Vite+React em frontend/, que é a raiz do projeto na Vercel. O Vite copia frontend/public/ inteiro para o build, então frontend/public/blog/<slug>.html vira posthink.com.br/blog/<slug>.html. A URL sem .html vem do cleanUrls no frontend/vercel.json.",
@@ -37,7 +38,8 @@
     "blogDescription": "Auditoria de perfil e conteúdo no LinkedIn para agências, ghost writers e profissionais: guias práticos do Posthink, em português.",
     "productPaths": [],
     "shellFile": "seeds/shell-posthink.json",
-    "tokenEnv": "GITHUB_TOKEN_POSTHINK"
+    "tokenEnv": "GITHUB_TOKEN_POSTHINK",
+    "utmSource": "posthink"
   },
   "genbreed.com.br": {
     "_nota": "Ainda sem destino decidido. Preencha repo e contentDir antes de rodar o configure para este domínio.",

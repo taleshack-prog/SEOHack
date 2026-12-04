@@ -732,3 +732,46 @@ test('o aviso de reescrita aponta para onde o resultado realmente aparece', asyn
   assert.doesNotMatch(src, /aparece na fila e no desempenho/,
     'mandava o operador procurar em tela que não mostra reescrita');
 });
+
+// --- tela inicial ("/") ---
+//
+// A Fila saiu de "/" para "/fila". Os redirecionamentos antigos continuam
+// mandando avisos para "/", então a tela inicial precisa repassá-los.
+
+test('a tela inicial mostra o fluxo e a configuração', async () => {
+  const res = await renderiza('../api/ui/inicio.mjs');
+  assert.equal(res.statusCode, 200);
+  const ordem = ['Tópicos', 'Produção', 'Revisão', 'No ar', 'Desempenho', 'Consultas']
+    .map((n) => res.body.indexOf(`<strong>${n}</strong>`));
+  assert.ok(ordem.every((i) => i > 0), 'faltou etapa do fluxo');
+  assert.deepEqual([...ordem].sort((x, y) => x - y), ordem, 'etapas fora de ordem');
+  const config = res.body.slice(res.body.indexOf('Configuração'));
+  for (const href of ['/produtos', '/clientes', '/contatos', '/diagnostico']) {
+    assert.match(config, new RegExp(`href="${href}"`));
+  }
+  assert.match(res.body, /SEOHack <span>· Exemplo<\/span>/, 'não mostrou o cliente da sessão');
+});
+
+test('a tela inicial repassa os avisos de ação para a Fila', async () => {
+  for (const qs of ['ok=Artigo', 'aviso=ja-rodando', 'iniciado=1', 'republicado=Artigo&pendente=x',
+                    'clusters=ja-sincronizado', 'fila=3', 'destravados=2', 'arquivado=Artigo']) {
+    const res = await renderiza('../api/ui/inicio.mjs',
+      { url: `/?${qs}`, query: Object.fromEntries(new URLSearchParams(qs)) });
+    assert.equal(res.statusCode, 302, qs);
+    assert.equal(res.headers.location, `/fila?${qs}`);
+  }
+});
+
+test('sem sessão, a tela inicial redireciona para /login', async () => {
+  const mod = await import('../api/ui/inicio.mjs');
+  const res = fakeRes();
+  await mod.default({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/login');
+});
+
+test('o menu do painel leva à Fila em /fila', async () => {
+  const res = await renderiza('../api/ui/home.mjs');
+  assert.match(res.body, /<a href="\/fila">Fila<\/a>/);
+  assert.match(res.body, /<a href="\/">Início<\/a>/);
+});

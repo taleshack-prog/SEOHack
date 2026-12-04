@@ -15,13 +15,13 @@ import { produtosDoFormulario } from '../../lib/produtos.mjs';
 import { page, send, esc } from '../../lib/ui.mjs';
 
 const CSS = `
-.prod{border:1px solid var(--rule);background:#fff;padding:18px 20px;margin-bottom:14px}
+.prod{border:1px solid var(--rule);background:var(--surface);padding:18px 20px;margin-bottom:14px}
 .prod.novo{border-style:dashed;background:transparent}
 .prod label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .prod label:first-of-type{margin-top:0}
 .prod input,.prod textarea{width:100%;font-family:var(--sans);font-size:15px;padding:10px 12px;
-  border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 .prod textarea{font-size:14px;line-height:1.6;min-height:90px;resize:vertical}
 .prod input:focus,.prod textarea:focus{outline:none;border-color:var(--proof)}
 .linha{display:flex;gap:12px;flex-wrap:wrap}
@@ -64,7 +64,7 @@ function render({ produtos, cliente, flash = null }) {
     flash,
     cliente,
     body: `<style>${CSS}</style>
-<p class="sub" style="margin-bottom:6px"><a href="/">← Fila</a></p>
+<p class="sub" style="margin-bottom:6px"><a href="/fila">← Fila</a></p>
 <h1 class="lede">O que os artigos existem para <em>divulgar</em>.</h1>
 <p class="sub">Todo artigo precisa de pelo menos um link para uma página de produto. Sem nada
 aqui, o texto é escrito, pago e recusado na validação. Para apagar um produto, limpe o nome e o

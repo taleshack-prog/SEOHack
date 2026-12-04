@@ -25,7 +25,7 @@ const CSS = `
 .item{border-top:1px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:90px 1fr;gap:18px}
 .item .estado{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding-top:3px}
 .item.ok .estado{color:var(--ok)}
-.item.alerta .estado{color:#8A6D1F}
+.item.alerta .estado{color:var(--warn)}
 .item.falha .estado{color:var(--proof)}
 .item h3{margin:0 0 4px;font-family:var(--serif);font-size:19px;font-weight:400}
 .item p{margin:0;font-size:14px}
@@ -33,9 +33,9 @@ const CSS = `
 .item p.por{color:var(--muted);margin-top:6px}
 form.diag{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 8px}
 form.diag input{flex:1 1 280px;font-family:var(--mono);font-size:15px;padding:13px 14px;
-  border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 form.diag input:focus{outline:none;border-color:var(--proof)}
-.cta{border:1px solid var(--rule);border-left:3px solid var(--proof);background:#fff;padding:22px 24px;margin-top:40px}
+.cta{border:1px solid var(--rule);border-left:3px solid var(--proof);background:var(--surface);padding:22px 24px;margin-top:40px}
 .cta h3{font-family:var(--serif);font-size:22px;font-weight:400;margin:0 0 8px}
 @media(max-width:640px){.item{grid-template-columns:1fr;gap:4px}}
 `;

@@ -12,7 +12,7 @@ import { sql } from '../../lib/db.mjs';
 import { page, send, esc } from '../../lib/ui.mjs';
 
 const CSS = `
-.lead{border:1px solid var(--rule);border-left:3px solid var(--proof);background:#fff;
+.lead{border:1px solid var(--rule);border-left:3px solid var(--proof);background:var(--surface);
   padding:16px 18px;margin-bottom:12px}
 .lead.lido{border-left-color:var(--rule);opacity:.72}
 .lead .meta{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}

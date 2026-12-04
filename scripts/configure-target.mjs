@@ -92,6 +92,7 @@ const config = {
   ...(alvo.logoUrl ? { logoUrl: alvo.logoUrl } : {}),
   ...(alvo.blogTitle ? { blogTitle: alvo.blogTitle } : {}),
   ...(alvo.blogDescription ? { blogDescription: alvo.blogDescription } : {}),
+  ...(alvo.utmSource ? { utmSource: alvo.utmSource } : {}),
   ...(Array.isArray(alvo.productPaths) ? { productPaths: alvo.productPaths } : {}),
   ...(Object.keys(shell).length ? { shell } : {}),
   products: produtos,

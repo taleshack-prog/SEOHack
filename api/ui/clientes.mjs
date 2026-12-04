@@ -19,7 +19,7 @@ import { clienteAtual, gravarClienteCookie } from '../../lib/tenant.mjs';
 import { page, send, esc } from '../../lib/ui.mjs';
 
 const CSS = `
-.cli{border:1px solid var(--rule);background:#fff;padding:16px 18px;margin-bottom:12px;
+.cli{border:1px solid var(--rule);background:var(--surface);padding:16px 18px;margin-bottom:12px;
   display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
 .cli.atual{border-left:3px solid var(--proof)}
 .cli h3{font-family:var(--serif);font-size:20px;font-weight:400;margin:0;flex:1 1 200px}
@@ -27,7 +27,7 @@ const CSS = `
 form.novo label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
 form.novo input{width:100%;font-family:var(--sans);font-size:15px;padding:11px 12px;
-  border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 form.novo input:focus{outline:none;border-color:var(--proof)}
 .linha{display:flex;gap:12px;flex-wrap:wrap}
 .linha>div{flex:1 1 200px}

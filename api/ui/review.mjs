@@ -64,7 +64,7 @@ function render(article, { erro = null, aviso = null, cliente = null, texto = fa
   const editor = jaPublicado || total === 0 || texto;
   const numeros = findUnsourcedStats(article.markdown || '');
   const painelNumeros = numeros.length ? `
-<div class="card" style="border-left:3px solid #c9a227">
+<div class="card" style="border-left:3px solid var(--warn)">
   <h3>${numeros.length === 1 ? 'Um número' : `${numeros.length} números`} sem fonte</h3>
   <p class="note">A máquina não sabe se estes números são dado apurado ou limite/exemplo.
   Para cada um: se for exemplo ou limite, pode publicar assim. Se for dado de mercado,
@@ -94,7 +94,7 @@ function render(article, { erro = null, aviso = null, cliente = null, texto = fa
     cliente,
     flash: erro ? { text: erro, bad: true } : (aviso ? { text: aviso } : null),
     body: `
-<p class="sub" style="margin-bottom:6px"><a href="/">← Fila</a>${
+<p class="sub" style="margin-bottom:6px"><a href="/fila">← Fila</a>${
   jaPublicado ? ' · <span class="pill">publicado</span>' : ''}</p>
 <h1 class="lede" style="font-size:28px;max-width:34ch">${esc(article.title)}</h1>
 <p class="sub">${subtitulo}</p>
@@ -126,7 +126,7 @@ export default comErro(requireAuth(async (req, res) => {
     const slug = req.query?.slug;
     const article = slug && await load(client.id, slug);
     if (!article) return send(res, page({ title: 'Não encontrado',
-      body: '<h1 class="lede">Este artigo não existe.</h1><p class="sub"><a href="/">Voltar para a fila</a></p>' }), 404);
+      body: '<h1 class="lede">Este artigo não existe.</h1><p class="sub"><a href="/fila">Voltar para a fila</a></p>' }), 404);
     return send(res, render(article, { cliente: client.name,
                                        texto: req.query?.texto === '1' }));
   }

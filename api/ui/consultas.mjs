@@ -29,11 +29,11 @@ const CSS = `
 .q{font-size:15px}
 .q .pg{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch}
-.pill.quase{border-color:#8A6D1F;color:#8A6D1F}
+.pill.quase{border-color:var(--warn);color:var(--warn)}
 .pill.longe{border-color:var(--muted)}
 form.inline{display:inline}
 .mira{display:block;font-size:11px;color:var(--muted);margin-top:4px;font-style:italic}
-.canibal{border:1px solid var(--rule);border-left:3px solid var(--proof);background:#fff;
+.canibal{border:1px solid var(--rule);border-left:3px solid var(--proof);background:var(--surface);
   padding:16px 18px;margin-bottom:12px}
 .canibal h3{font-family:var(--mono);font-size:12px;color:var(--ink);margin:0 0 4px;word-break:break-all}
 .canibal ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
@@ -133,7 +133,7 @@ function render({ consultas, reescritas = [], jaNaFila, cliente, janela, flash =
     flash,
     cliente,
     body: `<style>${CSS}</style>
-<p class="sub" style="margin-bottom:6px"><a href="/">← Fila</a></p>
+<p class="sub" style="margin-bottom:6px"><a href="/">← Início</a></p>
 <h1 class="lede">O que as pessoas <em>digitaram</em>.</h1>
 <p class="sub">${janela
       ? `Janela de ${esc(janela.inicio)} a ${esc(janela.fim)}, direto da Search Console.

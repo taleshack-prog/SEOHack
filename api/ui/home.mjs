@@ -184,7 +184,7 @@ export default comErro(requireAuth(async (req, res) => {
           <a href="/topicos">Escrever tópicos à mão →</a></p>
         </div>`;
 
-  const body = `
+  const body = `<div id="revisao"></div>
 ${held.length
     ? `<h1 class="lede"><em>${plural(held.length, 'artigo', 'artigos')}</em> esperando sua revisão.</h1>
        <p class="sub">A máquina escreveu o resto. Estes precisam de algo que ela não tem: experiência vivida ou a sua palavra sobre um número.</p>
@@ -193,11 +193,11 @@ ${held.length
        <p class="sub">Nenhum artigo aguarda revisão neste momento.
        ${publicados.n ? `${plural(publicados.n, 'artigo publicado', 'artigos publicados')} até agora.` : ''}</p>`}
 
-<h2 class="sec">Produção</h2>
+<h2 class="sec" id="producao">Produção</h2>
 ${producao}
 
 ${precisaSync.length ? `<h2 class="sec">Estrutura dos clusters</h2>
-<div class="running" style="border-left-color:var(--proof)">
+<div class="running" style="border-left-color:var(--warn)">
   <div>
     <strong>${precisaSync.length === 1 ? 'Um pilar sem links de saída' : `${precisaSync.length} pilares sem links de saída`}</strong>
     <span class="note">${precisaSync.map((p) => `“${esc(p.title)}” recebe link de ${p.satelites} ${p.satelites === 1 ? 'satélite' : 'satélites'} e não devolve nenhum.`).join(' ')}
@@ -209,7 +209,7 @@ ${precisaSync.length ? `<h2 class="sec">Estrutura dos clusters</h2>
 </div>` : ''}
 
 ${presos.length ? `<h2 class="sec">Tópicos presos</h2>
-<div class="running" style="border-left-color:var(--proof)">
+<div class="running" style="border-left-color:var(--warn)">
   <div>
     <strong>${presos.length === 1 ? 'Um tópico travado em produção' : `${presos.length} tópicos travados em produção`}</strong>
     <span class="note">${presos.map((t) => `“${esc(t.topic)}”`).join(', ')} ${presos.length === 1 ? 'entrou' : 'entraram'}
@@ -221,7 +221,7 @@ ${presos.length ? `<h2 class="sec">Tópicos presos</h2>
   </form>
 </div>` : ''}
 
-<h2 class="sec">Fila de tópicos</h2>
+<h2 class="sec" id="fila-de-topicos">Fila de tópicos</h2>
 ${topics.length ? `<table>
   <thead><tr><th>Tópico</th><th>Cluster</th><th>Score</th><th></th></tr></thead>
   <tbody>${topics.map((t) => `<tr>
@@ -254,7 +254,7 @@ ${topics.length ? `<table>
   </tr>`).join('')}</tbody></table>`
     : '<div class="empty"><strong>Fila vazia</strong><a href="/topicos">Escrever novos tópicos</a></div>'}
 
-${prontos.length ? `<h2 class="sec">Escrito e fora do ar</h2>
+${prontos.length ? `<h2 class="sec" id="fora-do-ar">Escrito e fora do ar</h2>
 <table>
   <thead><tr><th>Artigo</th><th>Cluster</th><th>Escrito em</th><th></th></tr></thead>
   <tbody>${prontos.map((a) => `<tr>
@@ -266,7 +266,7 @@ ${prontos.length ? `<h2 class="sec">Escrito e fora do ar</h2>
 <p class="note">Estes passaram na validação e foram pagos, mas não chegaram ao site — a
 publicação falhou ou o destino não estava configurado. Abrir permite revisar e publicar de novo.</p>` : ''}
 
-<h2 class="sec">No ar</h2>
+<h2 class="sec" id="no-ar">No ar</h2>
 ${noAr.length ? `<table>
   <thead><tr><th>Artigo</th><th>Cluster</th><th>Publicado</th><th></th></tr></thead>
   <tbody>${noAr.map((a) => `<tr>

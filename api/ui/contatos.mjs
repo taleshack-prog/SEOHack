@@ -12,14 +12,14 @@ import { sql } from '../../lib/db.mjs';
 import { page, send, esc } from '../../lib/ui.mjs';
 
 const CSS = `
-.lead{border:1px solid var(--rule);border-left:3px solid var(--proof);background:#fff;
+.lead{border:1px solid var(--rule);border-left:3px solid var(--proof);background:var(--surface);
   padding:16px 18px;margin-bottom:12px}
 .lead.lido{border-left-color:var(--rule);opacity:.72}
 .lead .meta{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .lead p.msg{margin:0 0 12px;font-family:var(--serif);font-size:17px;line-height:1.5;white-space:pre-wrap}
 .lead .acoes{display:flex;gap:8px;align-items:center}
 .lead .acoes form{display:inline}
-.aviso-email{font-family:var(--mono);font-size:11px;color:var(--proof)}
+.aviso-email{font-family:var(--mono);font-size:11px;color:var(--danger)}
 `;
 
 const quando = (d) => {

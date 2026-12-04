@@ -115,3 +115,22 @@ test('o eixo X não lota: no máximo seis datas', () => {
   assert.ok(datas.length <= 6, `rotulou ${datas.length} datas`);
   assert.ok(datas.length >= 2);
 });
+
+// --- O CSS que os painéis pequenos precisam ---
+//
+// 04/12/2026: o modo "pequenos" foi para produção sem as regras de estilo.
+// O <rect class="hit"> do tooltip ficou com o preenchimento padrão do SVG,
+// que é preto, e cobriu cada painel inteiro. Os testes passavam porque só
+// olhavam o SVG, nunca o CSS que o acompanha.
+test('cada classe que o gráfico usa tem regra no CSS do painel', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const css = await readFile(fileURLToPath(new URL('../lib/ui.mjs', import.meta.url)), 'utf8');
+  const html = graficoLinha([{ nome: 'Impressões', pontos: [
+    { x: '2026-11-01', y: 10 }, { x: '2026-11-02', y: 20 }] }], { titulo: 'T', pequenos: true });
+  const classes = new Set([...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  for (const c of classes) {
+    assert.match(css, new RegExp(`\\.${c}[\\s{:,.+]`), `classe .${c} sem regra no CSS`);
+  }
+  assert.match(css, /\.hit\{fill:transparent/, 'a área de tooltip precisa ser transparente');
+});

@@ -59,6 +59,7 @@ export default comErro(requireAuth(async (req, res) => {
                WHERE id=${topic_id} AND client_id=${client.id} AND status IN ('pending','approved')`;
   }
   res.statusCode = 302;
-  res.setHeader('Location', '/');
+  // A Fila mora em /fila desde que "/" virou a tela inicial do fluxo.
+  res.setHeader('Location', '/fila');
   res.end();
 }));

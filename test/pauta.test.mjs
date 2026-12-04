@@ -104,7 +104,7 @@ test('a pauta volta normalizada a partir do JSON do modelo', async () => {
   const r = await gerarPauta({ produtos: PRODUTOS, clusters: CLUSTERS, existentes: ['tigre branco'] },
     { completeImpl: async () => ({
       text: '{"temas":[{"topico":"como montar um pedigree de tres geracoes","cluster":"genetica",'
-        + '"tipo":"informational","dificuldade":30,"afinidade":2,"porque":"quem monta pedigree simula"},'
+        + '"tipo":"informational","dificuldade":30,"afinidade":2,"produto":"GenBreed","porque":"quem monta pedigree simula"},'
         + '{"topico":"tigre branco"}]}',
       provider: 'anthropic', model: 'claude-sonnet-5', inputTokens: 10, outputTokens: 20 }) });
   assert.equal(r.aceitos.length, 1, 'o repetido tinha de ser recusado');
@@ -184,8 +184,8 @@ test('termo sem demanda na SERP não entra na fila', async () => {
     { produtos: PRODUTOS, clusters: CLUSTERS, existentes: [], quantos: 5 },
     {
       completeImpl: modelo([
-        { topico: 'como calcular consanguinidade do plantel', afinidade: 2, dificuldade: 10 },
-        { topico: 'como funciona o gene mc1r', afinidade: 2, dificuldade: 10 },
+        { topico: 'como calcular consanguinidade do plantel', afinidade: 2, dificuldade: 10, produto: 'GenBreed' },
+        { topico: 'como funciona o gene mc1r', afinidade: 2, dificuldade: 10, produto: 'GenBreed' },
       ]),
       buscarImpl: async (q) => ({ results: q.includes('mc1r') ? SERP_RUIM : SERP_BOA }),
     });
@@ -210,7 +210,7 @@ test('entre dois termos igualmente difíceis, ganha o que tem mais gente escreve
 
 test('sem sonda, o termo passa com o palpite — e isso fica declarado', async () => {
   const r = await gerarPauta({ produtos: PRODUTOS, clusters: [], existentes: [], quantos: 3 },
-    { completeImpl: modelo([{ topico: 'como calcular consanguinidade do plantel' }]) });
+    { completeImpl: modelo([{ topico: 'como calcular consanguinidade do plantel', produto: 'genbreed' }]) });
   assert.equal(r.sondado, false);
   assert.equal(r.aceitos.length, 1);
 });
@@ -359,4 +359,56 @@ test('o limite de tokens comporta catorze temas', async () => {
   assert.ok(Number(m[1]) >= 4000, `maxTokens ${m[1]} corta a resposta de ${CANDIDATOS} temas`);
   assert.match(src, /parseJson\(r\.text, r\.stopReason\)/,
     'sem o stopReason o parseJson chama resposta cortada de "não contém JSON"');
+});
+
+// --- 04/12/2026: pauta para quem compra ---------------------------------------
+//
+// 48 artigos, 3 cliques em 30 dias, todos em genética de livro-texto. A pauta
+// passa a exigir produto de destino, limita temas por cluster e pede busca de
+// quem procura ferramenta.
+
+test('com catálogo, tema sem produto de destino é recusado', () => {
+  const { aceitos, recusados } = normalizarPauta([
+    { topico: 'primeira lei de mendel resumo', cluster: 'genetica' },
+    { topico: 'simulador de cruzamento de gatos', cluster: 'genetica', produto: 'GenBreed', tipo: 'commercial' },
+    { topico: 'como calcular arr de um saas', cluster: 'saas', produto: 'Inexistente' },
+  ], { produtos: PRODUTOS });
+  assert.deepEqual(aceitos.map((t) => t.topico), ['simulador de cruzamento de gatos']);
+  assert.equal(aceitos[0].produto, 'GenBreed');
+  assert.equal(recusados.filter((r) => r.motivo === 'sem produto de destino').length, 2);
+});
+
+test('nenhum cluster leva mais que o teto na mesma pauta', async () => {
+  const { MAX_POR_CLUSTER } = await import('../lib/pauta.mjs');
+  const muitos = Array.from({ length: MAX_POR_CLUSTER + 3 }, (_, i) => ({
+    topico: `tema de genetica numero ${i} sobre cruzamentos`, cluster: 'genetica', produto: 'GenBreed',
+  }));
+  const { aceitos, recusados } = normalizarPauta(muitos, { produtos: PRODUTOS, limite: 14 });
+  assert.equal(aceitos.length, MAX_POR_CLUSTER);
+  assert.equal(recusados.length, 3);
+});
+
+test('busca de quem compra fica acima da informativa de mesma dificuldade', () => {
+  const { aceitos } = normalizarPauta([
+    { topico: 'o que e heranca poligenica', cluster: 'genetica', produto: 'GenBreed', tipo: 'informational', dificuldade: 30, afinidade: 1 },
+    { topico: 'ferramenta para agendar posts no linkedin', cluster: 'automacao', produto: 'Posthink', tipo: 'commercial', dificuldade: 30, afinidade: 1 },
+  ], { produtos: PRODUTOS });
+  assert.equal(aceitos[0].topico, 'ferramenta para agendar posts no linkedin');
+});
+
+test('o prompt pede busca de quem compra, produto de destino e teto por cluster', () => {
+  const p = montarPrompt({ produtos: PRODUTOS, clusters: CLUSTERS, existentes: [], quantos: 5 });
+  assert.match(p, /Pelo menos metade dos temas deve ser "commercial" ou "transactional"/);
+  assert.match(p, /"produto": "nome exato de um produto da casa"/);
+  assert.match(p, /no máximo 3 temas num mesmo cluster/);
+  // A proteção contra inventar recurso do produto continua.
+  assert.match(p, /Continua PROIBIDO afirmar recursos, planos ou preços/);
+});
+
+test('o motor escreve uma vez por semana', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const cfg = JSON.parse(await readFile(fileURLToPath(new URL('../vercel.json', import.meta.url)), 'utf8'));
+  const content = cfg.crons.find((c) => c.path === '/api/cron/content');
+  assert.equal(content.schedule, '0 9 * * 1');
 });

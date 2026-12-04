@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { opportunityScore, PILLAR_MULTIPLIER } from '../lib/score.mjs';
+import { opportunityScore, PILLAR_MULTIPLIER, INTENT_WEIGHT } from '../lib/score.mjs';
 
 // Linhas reais do seeds/clusters.example.csv
 const csv = [
@@ -48,4 +48,13 @@ test('regressão: a fórmula antiga punia a pillar (documenta o bug)', () => {
 test('afinidade comercial continua influindo', () => {
   const base = { impressions: 400, position: 100, difficulty: 45, isPillar: false };
   assert.ok(opportunityScore({ ...base, affinity: 1.5 }) > opportunityScore({ ...base, affinity: 1.0 }));
+});
+
+test('intenção de compra pesa no score; sem intenção, nada muda', () => {
+  const args = { impressions: 0, position: 100, difficulty: 40, affinity: 1 };
+  const info = opportunityScore(args);
+  assert.equal(opportunityScore({ ...args, intent: 'informational' }), info);
+  assert.equal(opportunityScore({ ...args, intent: 'commercial' }), Number((info * INTENT_WEIGHT.commercial).toFixed(2)));
+  assert.ok(opportunityScore({ ...args, intent: 'transactional' }) > opportunityScore({ ...args, intent: 'commercial' }));
+  assert.equal(opportunityScore({ ...args, intent: 'desconhecida' }), info);
 });

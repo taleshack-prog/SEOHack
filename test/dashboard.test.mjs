@@ -338,3 +338,25 @@ test('há caminho para consertar e regerar índice e sitemap', async () => {
   const pkg = JSON.parse(await readFile(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'));
   assert.ok(pkg.scripts['corrigir-publicados'], 'sem comando de conserto, o operador fica sem saída');
 });
+
+test('"/" abre a tela inicial e a Fila mora em /fila', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const j = JSON.parse(await readFile(fileURLToPath(new URL('../vercel.json', import.meta.url)), 'utf8'));
+  const destino = (s) => j.rewrites.find((x) => x.source === s)?.destination;
+  assert.equal(destino('/'), '/api/ui/inicio');
+  assert.equal(destino('/fila'), '/api/ui/home');
+  for (const s of ['/login', '/logout', '/review/:slug', '/consultas', '/desempenho',
+                   '/diagnostico', '/contatos', '/topicos', '/produtos', '/clientes']) {
+    assert.ok(destino(s), `rewrite ${s} sumiu`);
+  }
+});
+
+test('o tema escuro mantém os nomes antigos de variável como apelidos', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const src = await readFile(fileURLToPath(new URL('../lib/ui.mjs', import.meta.url)), 'utf8');
+  for (const v of ['--paper', '--rule', '--ink', '--muted', '--proof', '--held', '--ok']) {
+    assert.match(src, new RegExp(`${v}:var\\(--`), `${v} não é mais apelido`);
+  }
+});

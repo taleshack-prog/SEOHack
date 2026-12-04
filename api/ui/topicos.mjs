@@ -19,13 +19,13 @@ form.novo{margin:0 0 8px}
 form.novo label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
 form.novo input,form.novo select,form.novo textarea{width:100%;font-family:var(--sans);font-size:15px;
-  padding:11px 12px;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  padding:11px 12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 form.novo textarea{font-family:var(--mono);font-size:14px;line-height:1.7;min-height:170px;resize:vertical}
 form.novo input:focus,form.novo select:focus,form.novo textarea:focus{outline:none;border-color:var(--proof)}
 .linha{display:flex;gap:12px;flex-wrap:wrap}
 .linha>div{flex:1 1 150px}
 .ajuda{font-size:14px;color:var(--muted);margin:8px 0 0}
-.ajuda code{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--rule);padding:1px 5px}
+.ajuda code{font-family:var(--mono);font-size:13px;background:var(--surface);border:1px solid var(--rule);padding:1px 5px}
 `;
 
 const EXEMPLO = `* Guia completo de criação de gatos bengal
@@ -38,7 +38,7 @@ function render({ clusters, fila, cliente = null, flash = null, texto = '', padr
     flash,
     cliente,
     body: `<style>${CSS}</style>
-<p class="sub" style="margin-bottom:6px"><a href="/">← Fila</a></p>
+<p class="sub" style="margin-bottom:6px"><a href="/">← Início</a></p>
 <h1 class="lede">O que você quer <em>responder</em> a seguir?</h1>
 <p class="sub">Um tópico por linha. Eles entram já aprovados e saem na ordem da pontuação,
 pilares primeiro.</p>

@@ -75,6 +75,10 @@
   "rewrites": [
     {
       "source": "/",
+      "destination": "/api/ui/inicio"
+    },
+    {
+      "source": "/fila",
       "destination": "/api/ui/home"
     },
     {

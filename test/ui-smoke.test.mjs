@@ -732,3 +732,63 @@ test('o aviso de reescrita aponta para onde o resultado realmente aparece', asyn
   assert.doesNotMatch(src, /aparece na fila e no desempenho/,
     'mandava o operador procurar em tela que não mostra reescrita');
 });
+
+// --- tela inicial ("/") ---
+//
+// A Fila saiu de "/" para "/fila". Os redirecionamentos antigos continuam
+// mandando avisos para "/", então a tela inicial precisa repassá-los.
+
+test('a tela inicial desenha o fluxo em containers ligados por setas', async () => {
+  const res = await renderiza('../api/ui/inicio.mjs');
+  assert.equal(res.statusCode, 200);
+  const nomes = ['Tópicos', 'Produção', 'Revisão', 'No ar', 'Desempenho', 'Consultas', 'Contatos',
+                 'Produtos', 'Clientes', 'Diagnóstico'];
+  const ordem = nomes.map((n) => res.body.indexOf(`<span class="nome">${n}</span>`));
+  assert.ok(ordem.every((i) => i > 0), 'faltou container do fluxo');
+  assert.deepEqual([...ordem].sort((x, y) => x - y), ordem, 'containers fora de ordem');
+  // 3 setas na raia Produzir e 2 em Medir. A Base não é sequência, não tem seta.
+  assert.equal(res.body.match(/class="seta"/g)?.length, 5);
+  for (const href of ['/topicos', '/fila#producao', '/fila#revisao', '/fila#no-ar', '/desempenho',
+                      '/consultas', '/contatos', '/produtos', '/clientes', '/diagnostico']) {
+    assert.match(res.body, new RegExp(`href="${href}"`), `sem link para ${href}`);
+  }
+  assert.match(res.body, /SEOHack <span>· Exemplo<\/span>/, 'não mostrou o cliente da sessão');
+  assert.match(res.body, /class="wrap largo"/);
+});
+
+test('as âncoras que a tela inicial usa existem na Fila', async () => {
+  const res = await renderiza('../api/ui/home.mjs');
+  for (const id of ['producao', 'revisao', 'no-ar']) assert.match(res.body, new RegExp(`id="${id}"`), id);
+});
+
+test('ações sobre tópicos voltam para a Fila, não para a tela inicial', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const src = await readFile(fileURLToPath(new URL('../api/ui/topic.mjs', import.meta.url)), 'utf8');
+  assert.match(src, /setHeader\('Location', '\/fila'\)/);
+  assert.doesNotMatch(src, /setHeader\('Location', '\/'\)/);
+});
+
+test('a tela inicial repassa os avisos de ação para a Fila', async () => {
+  for (const qs of ['ok=Artigo', 'aviso=ja-rodando', 'iniciado=1', 'republicado=Artigo&pendente=x',
+                    'clusters=ja-sincronizado', 'fila=3', 'destravados=2', 'arquivado=Artigo']) {
+    const res = await renderiza('../api/ui/inicio.mjs',
+      { url: `/?${qs}`, query: Object.fromEntries(new URLSearchParams(qs)) });
+    assert.equal(res.statusCode, 302, qs);
+    assert.equal(res.headers.location, `/fila?${qs}`);
+  }
+});
+
+test('sem sessão, a tela inicial redireciona para /login', async () => {
+  const mod = await import('../api/ui/inicio.mjs');
+  const res = fakeRes();
+  await mod.default({ method: 'GET', headers: {}, query: {} }, res);
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/login');
+});
+
+test('o menu do painel leva à Fila em /fila', async () => {
+  const res = await renderiza('../api/ui/home.mjs');
+  assert.match(res.body, /<a href="\/fila">Fila<\/a>/);
+  assert.match(res.body, /<a href="\/">Início<\/a>/);
+});

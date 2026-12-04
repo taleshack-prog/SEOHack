@@ -161,7 +161,7 @@ ${temGsc ? `<div class="cards">
   <div class="stat"><span class="n">${somaCliques}</span><span class="l">cliques · 30 dias</span></div>
   <div class="stat"><span class="n">${medicao.ruim ? '—' : citacoes}</span>
     <span class="l">citações em IA</span>
-    <span class="sub-line"${medicao.ruim ? ' style="color:var(--proof)"' : ''}>${esc(medicao.texto)}</span></div>
+    <span class="sub-line"${medicao.ruim ? ' style="color:var(--danger)"' : ''}>${esc(medicao.texto)}</span></div>
   <div class="stat"><span class="n">${crawlers.agentes}</span><span class="l">crawlers de IA ativos</span></div>
 </div>` : ''}
 

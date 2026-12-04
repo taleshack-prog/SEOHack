@@ -75,3 +75,43 @@ test('legenda mostra o total da série para conciliar com a tabela', () => {
     { x: '2026-08-23', y: 36 }, { x: '2026-08-24', y: 44 }] }]);
   assert.match(svg, /ClaudeBot\s*<b>80<\/b>/);
 });
+
+// --- Legibilidade: séries com escalas diferentes não dividem eixo ---
+import { passoDoEixo } from '../lib/charts.mjs';
+
+test('eixo Y usa marcas redondas, não o meio do máximo', () => {
+  // O gráfico antigo marcava 0, 13, 25. Marcas redondas leem de relance.
+  assert.equal(passoDoEixo(3), 1);
+  assert.equal(passoDoEixo(12), 5);
+  assert.equal(passoDoEixo(25), 10);
+  assert.equal(passoDoEixo(0), 1);
+});
+
+test('modo pequenos dá um painel e um eixo por série', () => {
+  const svg = graficoLinha([
+    { nome: 'Impressões', pontos: [{ x: '2026-11-01', y: 25 }, { x: '2026-11-02', y: 10 }] },
+    { nome: 'Cliques', pontos: [{ x: '2026-11-01', y: 1 }, { x: '2026-11-02', y: 0 }] },
+  ], { titulo: 'Busca', pequenos: true });
+  assert.equal((svg.match(/<svg viewBox/g) || []).length, 2, 'deveria haver um SVG por série');
+  assert.match(svg, /class="mini-head"/);
+});
+
+test('o SVG não é esticado: sem preserveAspectRatio="none"', () => {
+  // Esticar deformava texto e pontos.
+  const svg = graficoLinha(serie, { titulo: 'Visitas' });
+  assert.ok(!svg.includes('preserveAspectRatio'));
+});
+
+test('cada dia tem tooltip nativo com data e valor', () => {
+  const svg = graficoLinha(serie, { titulo: 'Visitas' });
+  assert.match(svg, /<title>23\/08 · ClaudeBot: 47<\/title>/);
+});
+
+test('o eixo X não lota: no máximo seis datas', () => {
+  const pontos = Array.from({ length: 30 }, (_, i) => ({
+    x: `2026-11-${String(i + 1).padStart(2, '0')}`, y: i }));
+  const svg = graficoLinha([{ nome: 'X', pontos }]);
+  const datas = svg.match(/class="eixo" x="[^"]+" y="[^"]+" text-anchor="(start|middle|end)">\d\d\/\d\d/g) || [];
+  assert.ok(datas.length <= 6, `rotulou ${datas.length} datas`);
+  assert.ok(datas.length >= 2);
+});

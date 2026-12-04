@@ -172,7 +172,7 @@ ${pendencias.length ? `<div class="pending">
   ranking costuma levar de 8 a 12 semanas para estabilizar. Números baixos agora não indicam fracasso.</p>` : ''}
 </div>` : ''}
 
-${graficoLinha(serieBusca, { titulo: 'Impressões e cliques', unidade: 'últimos 30 dias' })}
+${graficoLinha(serieBusca, { titulo: 'Impressões e cliques', unidade: 'últimos 30 dias', pequenos: true })}
 
 ${ranking.total ? graficoBarras(ranking.faixas, {
   titulo: `Distribuição de ranking — ${ranking.total} ${ranking.total === 1 ? 'artigo medido' : 'artigos medidos'}`,
@@ -198,7 +198,7 @@ ${graficoBarras(artigos.map((a) => {
 <p class="note" style="margin-bottom:16px">Visita de crawler é um robô baixando suas páginas para o índice dele —
 não é alguém buscando pelo site. É pré-condição para aparecer em resultados, não resultado.
 Quem mede busca de pessoa é a coluna <strong>Impr. 30d</strong> na tabela de artigos, que vem da Search Console.</p>
-${graficoLinha(serieCrawlers, { titulo: 'Visitas por dia', unidade: 'o número na legenda é o total do período' })}
+${graficoLinha(serieCrawlers, { titulo: 'Visitas por dia', unidade: 'últimos 30 dias', pequenos: true })}
 ${porAgente.length ? `<table>
   <thead><tr><th>Agente</th><th>Visitas no período</th><th>Última</th></tr></thead>
   <tbody>${porAgente.map((a) => `<tr>

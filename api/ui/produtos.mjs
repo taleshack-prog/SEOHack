@@ -53,6 +53,10 @@ function campos(p = {}, novo = false) {
   </div>
   <p class="ajuda">Artigo de um cluster listado aqui é <strong>obrigado</strong> a linkar este produto.
   Separe por vírgula. Deixe vazio se o produto não tem cluster próprio.</p>
+  <label>Perguntas de quem compra (opcional, uma por linha)</label>
+  <textarea name="perguntas" placeholder="qual a melhor ferramenta para auditar perfil do linkedin">${esc((p.perguntas || []).join('\n'))}</textarea>
+  <p class="ajuda">Feitas toda terça à Perplexity e ao Claude. A tela <a href="/citacoes">Citações em IA</a>
+  mostra se algum site da casa aparece como fonte e quem aparece no lugar. Até 5 por produto.</p>
   <label>Voz (opcional)</label>
   <textarea name="voice" placeholder="Substitui a persona de engenheiro de software nos artigos destes clusters. Use quando o público não é desenvolvedor.">${esc(p.voice || '')}</textarea>
 </div>`;

@@ -16,6 +16,7 @@ import { opportunityScore } from '../../lib/score.mjs';
 import { gerarPauta, ALVO_DA_FILA, MAX_POR_EXECUCAO } from '../../lib/pauta.mjs';
 import { buscar, temChave } from '../../lib/perplexity.mjs';
 import { assertBudget, recordUsage } from '../../lib/budget.mjs';
+import { lacunasDeCitacao } from '../../lib/monitor-ia.mjs';
 
 export { opportunityScore } from '../../lib/score.mjs';
 
@@ -80,8 +81,25 @@ async function pautaMode(client, impressions) {
 
   const existentes = [...naFila.map((t) => t.topic), ...publicados.map((a) => a.title)];
 
+  // Perguntas de compra sem citação da casa nas últimas duas semanas. O cron
+  // de citação roda na terça; este, na segunda — então lê a medição anterior.
+  // Sem a migração 006 a coluna não existe: a pauta segue sem as lacunas em
+  // vez de morrer por causa de um insumo opcional.
+  let lacunas = [];
+  try {
+    const medidas = await sql`
+      SELECT query, product, own_cited, third_party
+        FROM ai_citations
+       WHERE client_id = ${client.id} AND intent = 'compra'
+         AND checked_at > NOW() - INTERVAL '14 days'
+       ORDER BY checked_at DESC`;
+    lacunas = lacunasDeCitacao(medidas);
+  } catch (err) {
+    console.warn(`[research] lacunas de citação indisponíveis: ${err.message}`);
+  }
+
   const r = await gerarPauta(
-    { produtos: (client.adapter_config || {}).products || [], clusters, existentes, quantos },
+    { produtos: (client.adapter_config || {}).products || [], clusters, existentes, quantos, lacunas },
     { clientId: client.id, buscarImpl: temChave() ? buscar : null });
 
   if (r.uso) {

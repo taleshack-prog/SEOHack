@@ -40,7 +40,7 @@
       "includeFiles": "prompts/**"
     },
     "api/cron/citation.mjs": {
-      "maxDuration": 300,
+      "maxDuration": 600,
       "includeFiles": "prompts/**"
     },
     "api/cron/optimization.mjs": {
@@ -70,6 +70,9 @@
     "api/cron/resumo.mjs": {
       "maxDuration": 60,
       "includeFiles": "prompts/**"
+    },
+    "api/ui/citacoes.mjs": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -100,6 +103,10 @@
     {
       "source": "/desempenho",
       "destination": "/api/ui/metrics"
+    },
+    {
+      "source": "/citacoes",
+      "destination": "/api/ui/citacoes"
     },
     {
       "source": "/diagnostico",

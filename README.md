@@ -179,11 +179,14 @@ api/
   cron/research.mjs       modo seed | modo gsc, gate automático por volume
   cron/content.mjs        outline → valida → artigo → valida → F8
   cron/tracking.mjs       GSC janela D-3, upsert idempotente
-  cron/citation.mjs       Perplexity API oficial
+  cron/citation.mjs       perguntas de compra + tópicos; Perplexity e Claude, APIs oficiais
   cron/optimization.mjs   avalia semanal, elegibilidade 30 dias
 lib/
   db.mjs                  Neon: sql`` HTTP + withTenant() para RLS
   validate.mjs            regras de qualidade e segurança (só aqui)
+  monitor-ia.mjs          perguntas de compra, mapa de marca (o que é da casa), lacunas
+  claude-busca.mjs        Claude com web_search, segundo motor de citação
+  schema-produto.mjs      ficha JSON-LD das páginas de produto (checa e sugere)
   render.mjs              Markdown -> HTML sanitizado + JSON-LD
   adapters/index.mjs      registro e orquestração
   adapters/github.mjs     Git Data API, commit atômico
@@ -206,6 +209,29 @@ db/migrations/            schema v5, validado em PostgreSQL 16
 prompts/                  system-prompt-v5.md
 scripts/                  seed-topics.mjs, gen-secrets.mjs
 ```
+
+## Monitor de citação em IA
+
+Toda terça o cron de citação faz até 8 perguntas **de compra** ("qual a melhor
+ferramenta para auditar perfil do linkedin") à Perplexity e ao Claude (Haiku 5.5
+com busca na web, no máximo 2 buscas por pergunta, ~US$ 0,02 cada). O que sobra
+do teto de 10 chamadas da Perplexity vai para os tópicos dos artigos, como antes.
+
+- **Perguntas:** campo "Perguntas de quem compra" na tela Produtos e o bloco
+  `monitor.produtos` de `seeds/targets.json`. Com mais perguntas que o teto, a
+  janela anda a cada semana.
+- **Mapa de marca:** `monitor.dominios` e `monitor.nomes`, mais o domínio do
+  cliente e de todo produto com URL própria. Tudo isso é *da casa*; só terceiros
+  contam como concorrentes. (A auditoria externa de 08/12/2026 contava Second
+  Soul e GenBreed como concorrentes da HTF.)
+- **Tela `/citacoes`:** quantas respostas citam um site da casa, share de voz,
+  concorrentes reais, lacunas e a checagem das páginas de produto (JSON-LD
+  SoftwareApplication e FAQPage prontos para colar).
+- **Lacunas viram pauta:** perguntas em que nenhuma IA citou a casa entram no
+  prompt da pauta automática da segunda-feira.
+
+Requer a migração `006_citacao_compra.sql` (`npm run migrate`). O bloco
+`monitor` é lido direto do arquivo, sem `npm run configure`.
 
 ## `lib/validate.mjs` roda só aqui
 

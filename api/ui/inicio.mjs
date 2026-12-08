@@ -157,6 +157,18 @@ export default comErro(requireAuth(async (req, res) => {
   const [leads = {}] = await sql`
     SELECT COUNT(*) FILTER (WHERE status = 'novo')::int AS novos FROM leads`;
 
+  // Perguntas de compra medidas nas últimas 3 semanas. Sem a migração 006 a
+  // coluna não existe, e o container diz isso em vez de derrubar a tela.
+  let ia = null;
+  try {
+    [ia = {}] = await sql`
+      SELECT COUNT(*)::int AS medidas,
+             COUNT(*) FILTER (WHERE own_cited)::int AS citadas
+        FROM ai_citations
+       WHERE client_id = ${client.id} AND intent = 'compra'
+         AND checked_at > NOW() - INTERVAL '21 days'`;
+  } catch { ia = null; }
+
   const produtos = Array.isArray(client?.adapter_config?.products) ? client.adapter_config.products : [];
 
   const rodando = run?.status === 'running';
@@ -200,7 +212,13 @@ export default comErro(requireAuth(async (req, res) => {
       numero: n(consultas.total) ? String(n(consultas.total)) : null,
       estado: n(consultas.total) ? ok('buscas que já acham o site') : parado('coleta semanal ainda vazia'),
       d: 'O que as pessoas digitaram. Uma consulta vira tópico com um clique.' },
-    { href: '/contatos', nome: 'Contatos', tag: '07',
+    { href: '/citacoes', nome: 'Citações em IA', tag: '07',
+      numero: ia && n(ia.medidas) ? `${n(ia.citadas)}/${n(ia.medidas)}` : null,
+      estado: !ia ? atencao('falta rodar npm run migrate')
+        : n(ia.medidas) ? (n(ia.citadas) ? ok('respostas de compra citam a casa') : atencao('nenhuma resposta cita a casa'))
+        : parado('primeira medição na terça'),
+      d: 'Perguntas de compra feitas à Perplexity e ao Claude, e quem elas citam.' },
+    { href: '/contatos', nome: 'Contatos', tag: '08',
       numero: String(n(leads.novos)),
       estado: n(leads.novos) ? atencao(plural(n(leads.novos), 'mensagem nova', 'mensagens novas')) : ok('nada sem resposta'),
       d: 'Mensagens recebidas pelos formulários.' },

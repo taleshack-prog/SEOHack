@@ -59,6 +59,16 @@ let REESCRITAS = [
     slug: 'depressao-endogamica-o-que-a-consanguinidade-faz', title: 'Depressão Endogâmica' },
 ];
 
+// Perguntas de compra medidas pelo cron de citação (migração 006).
+const CITACOES = [
+  { engine: 'perplexity', query: 'simulador de genética de gatos online', product: 'GenBreed',
+    own_cited: false, own_hosts: [], mentioned: ['GenBreed'], third_party: [{ host: 'concorrente.com', rank: 1 }],
+    checked_at: new Date('2026-12-08T21:00:00Z') },
+  { engine: 'claude', query: 'simulador de genética de gatos online', product: 'GenBreed',
+    own_cited: true, own_hosts: ['genbreed.com.br'], mentioned: [], third_party: [],
+    checked_at: new Date('2026-12-08T21:00:00Z') },
+];
+
 // Última execução do pipeline. Vazio = nunca rodou.
 const RUN = { status: null, items_processed: 0, items_succeeded: 0, error_message: null,
               started_at: new Date('2026-09-26T16:00:00Z'), finished_at: null };
@@ -93,6 +103,8 @@ function fakeSql(strings) {
     id: 'l1', nome: 'Heitor Hack', email: 'alguem@exemplo.com', assunto: 'Dúvida sobre um produto',
     mensagem: 'gostaria de entender como funciona o GenBreed?', origem: 'https://hacktechfarm.com.br',
     site_alvo: null, status: 'novo', email_erro: null, created_at: new Date() }]);
+  if (/FROM ai_citations/i.test(q) && /COUNT\(\*\)/i.test(q)) return Promise.resolve([{ medidas: 2, citadas: 1 }]);
+  if (/FROM ai_citations/i.test(q)) return Promise.resolve(CITACOES);
   if (/FROM llm_usage/i.test(q)) return Promise.resolve([{ total: '1.19' }]);
   if (/COUNT\(\*\)/i.test(q)) return Promise.resolve([{ n: 8, count: 8 }]);
   if (/v_article_performance|FROM articles/i.test(q)) return Promise.resolve([ARTIGO]);
@@ -741,15 +753,15 @@ test('o aviso de reescrita aponta para onde o resultado realmente aparece', asyn
 test('a tela inicial desenha o fluxo em containers ligados por setas', async () => {
   const res = await renderiza('../api/ui/inicio.mjs');
   assert.equal(res.statusCode, 200);
-  const nomes = ['Tópicos', 'Produção', 'Revisão', 'No ar', 'Desempenho', 'Consultas', 'Contatos',
-                 'Produtos', 'Clientes', 'Diagnóstico'];
+  const nomes = ['Tópicos', 'Produção', 'Revisão', 'No ar', 'Desempenho', 'Consultas', 'Citações em IA',
+                 'Contatos', 'Produtos', 'Clientes', 'Diagnóstico'];
   const ordem = nomes.map((n) => res.body.indexOf(`<span class="nome">${n}</span>`));
   assert.ok(ordem.every((i) => i > 0), 'faltou container do fluxo');
   assert.deepEqual([...ordem].sort((x, y) => x - y), ordem, 'containers fora de ordem');
-  // 3 setas na raia Produzir e 2 em Medir. A Base não é sequência, não tem seta.
-  assert.equal(res.body.match(/class="seta"/g)?.length, 5);
+  // 3 setas na raia Produzir e 3 em Medir. A Base não é sequência, não tem seta.
+  assert.equal(res.body.match(/class="seta"/g)?.length, 6);
   for (const href of ['/topicos', '/fila#producao', '/fila#revisao', '/fila#no-ar', '/desempenho',
-                      '/consultas', '/contatos', '/produtos', '/clientes', '/diagnostico']) {
+                      '/consultas', '/citacoes', '/contatos', '/produtos', '/clientes', '/diagnostico']) {
     assert.match(res.body, new RegExp(`href="${href}"`), `sem link para ${href}`);
   }
   assert.match(res.body, /SEOHack <span>· Exemplo<\/span>/, 'não mostrou o cliente da sessão');
@@ -791,4 +803,37 @@ test('o menu do painel leva à Fila em /fila', async () => {
   const res = await renderiza('../api/ui/home.mjs');
   assert.match(res.body, /<a href="\/fila">Fila<\/a>/);
   assert.match(res.body, /<a href="\/">Início<\/a>/);
+});
+
+// --- Citações em IA (08/12/2026) ---
+
+test('a tela de citações mostra a casa, os concorrentes e as lacunas', async () => {
+  const res = await renderiza('../api/ui/citacoes.mjs');
+  assert.equal(res.statusCode, 200);
+  assert.match(res.body, /vai comprar/);
+  assert.match(res.body, /concorrente\.com/, 'não listou o terceiro citado');
+  assert.match(res.body, /genbreed\.com\.br/, 'não mostrou o site da casa citado');
+  assert.match(res.body, /name="paginas" value="1"/, 'sem botão para checar as páginas');
+  assert.doesNotMatch(res.body, /SoftwareApplication&quot;|"SoftwareApplication"/, 'checou páginas sem pedir');
+});
+
+test('checar páginas de produto mostra a ficha que falta e o JSON-LD', async () => {
+  const original = globalThis.fetch;
+  CLIENTE.adapter_config.products = [{ name: 'Produto', path: 'https://produto.com.br', about: 'um app' }];
+  globalThis.fetch = async () => ({ ok: true, status: 200,
+    text: async () => '<html><body><div id="root"></div></body></html>' });
+  try {
+    const res = await renderiza('../api/ui/citacoes.mjs', { query: { paginas: '1' } });
+    assert.equal(res.statusCode, 200);
+    assert.match(res.body, /SoftwareApplication/);
+    assert.match(res.body, /não\s+executam JavaScript/);
+  } finally {
+    globalThis.fetch = original;
+    delete CLIENTE.adapter_config.products;
+  }
+});
+
+test('a tela de citações está no menu do painel', async () => {
+  const res = await renderiza('../api/ui/home.mjs');
+  assert.match(res.body, /href="\/citacoes"/);
 });

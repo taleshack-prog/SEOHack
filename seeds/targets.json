@@ -1,5 +1,5 @@
 {
-  "_leia": "Destino de publicação de cada cliente, por domínio. O token NÃO mora aqui: vem do .env, pelo nome em 'tokenEnv' (padrão GITHUB_TOKEN). Aplique com: npm run configure <domínio>. O script preserva a chave 'products' do adapter_config, que é editada pela tela /produtos do painel.",
+  "_leia": "Destino de publicação de cada cliente, por domínio. O token NÃO mora aqui: vem do .env, pelo nome em 'tokenEnv' (padrão GITHUB_TOKEN). Aplique com: npm run configure <domínio>. O script preserva a chave 'products' do adapter_config, que é editada pela tela /produtos do painel. O bloco 'monitor' alimenta o monitor de citação em IA (lib/monitor-ia.mjs): 'dominios' e 'nomes' são tudo o que é da casa (nunca conta como concorrente), 'produtos[].perguntas' são as perguntas de quem vai comprar, feitas toda terça à Perplexity e ao Claude. É lido direto deste arquivo, sem configure; adapter_config.monitor, se existir no banco, vence.",
   "hacktechfarm.com.br": {
     "adapter": "github",
     "repo": "taleshack-prog/Hack-Tech-Farm-site",
@@ -22,7 +22,89 @@
     ],
     "shellFile": "seeds/site-shell.json",
     "utmSource": "hub",
-    "ctaProduto": true
+    "ctaProduto": true,
+    "monitor": {
+      "orgId": "https://hacktechfarm.com.br/#org",
+      "dominios": [
+        "hacktechfarm.com.br",
+        "posthink.com.br",
+        "genbreed.com.br",
+        "secondsoul.com.br",
+        "neuroartdapp.com.br",
+        "asphalthoops.com.br",
+        "taleshack.com.br"
+      ],
+      "nomes": [
+        "Hack Tech Farm",
+        "Tales Hack",
+        "Posthink",
+        "GenBreed",
+        "Second Soul",
+        "NeuroArt",
+        "Asphalt Hoops",
+        "ArtHack"
+      ],
+      "produtos": [
+        {
+          "nome": "Posthink",
+          "url": "https://posthink.com.br",
+          "categoria": "BusinessApplication",
+          "sobre": "Auditoria de perfil e de conteúdo no LinkedIn com IA, para agências, ghostwriters e profissionais. A IA escreve, você continua sendo o autor.",
+          "perguntas": [
+            "qual a melhor ferramenta para auditar perfil do linkedin",
+            "ferramenta de ia para escrever posts no linkedin em português",
+            "ferramenta para ghostwriter de linkedin gerenciar vários clientes"
+          ]
+        },
+        {
+          "nome": "GenBreed",
+          "url": "https://genbreed.com.br",
+          "categoria": "EducationalApplication",
+          "sobre": "Simulador de laboratório de genética: cruzamentos de gatos e cães com herança mendeliana real, quadro de Punnett e coeficiente de endogamia.",
+          "perguntas": [
+            "simulador de genética de gatos online",
+            "simulador de cruzamento genético para aula de biologia",
+            "calculadora de coeficiente de endogamia para criadores"
+          ]
+        },
+        {
+          "nome": "Second Soul",
+          "url": "https://secondsoul.com.br",
+          "categoria": "LifestyleApplication",
+          "sobre": "Gêmeo digital com IA que preserva a memória, a voz e as histórias de uma pessoa para a família.",
+          "perguntas": [
+            "como criar um gêmeo digital de uma pessoa com inteligência artificial",
+            "app para preservar memórias de família com ia"
+          ]
+        },
+        {
+          "nome": "NeuroArt DApp",
+          "url": "https://neuroartdapp.com.br",
+          "categoria": "FinanceApplication",
+          "sobre": "DApp na rede Base para tokenizar obras de arte em frações, com parte da receita destinada à pesquisa científica.",
+          "perguntas": [
+            "como tokenizar uma obra de arte no brasil",
+            "plataforma para tokenizar arte na blockchain"
+          ]
+        },
+        {
+          "nome": "Asphalt Hoops",
+          "url": "https://www.asphalthoops.com.br",
+          "categoria": "SportsApplication",
+          "sobre": "App para marcar rachão de basquete nas praças e quadras públicas de Porto Alegre.",
+          "perguntas": [
+            "app para marcar jogo de basquete em porto alegre",
+            "onde jogar basquete de rua em porto alegre"
+          ]
+        },
+        {
+          "nome": "ArtHack",
+          "perguntas": [
+            "onde comprar arte contemporânea de artista de porto alegre"
+          ]
+        }
+      ]
+    }
   },
   "posthink.com.br": {
     "_nota": "Monorepo: backend Python na raiz, site Vite+React em frontend/, que é a raiz do projeto na Vercel. O Vite copia frontend/public/ inteiro para o build, então frontend/public/blog/<slug>.html vira posthink.com.br/blog/<slug>.html. A URL sem .html vem do cleanUrls no frontend/vercel.json.",

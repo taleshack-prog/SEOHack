@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/cron/research",
-      "schedule": "0 6 * * 1"
+      "schedule": "0 21 * * 5"
     },
     {
       "path": "/api/cron/content",
@@ -73,6 +73,12 @@
     },
     "api/ui/citacoes.mjs": {
       "maxDuration": 60
+    },
+    "api/agente/estado.mjs": {
+      "maxDuration": 30
+    },
+    "api/agente/acao.mjs": {
+      "maxDuration": 15
     }
   },
   "rewrites": [

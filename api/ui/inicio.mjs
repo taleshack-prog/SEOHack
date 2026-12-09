@@ -182,7 +182,7 @@ export default comErro(requireAuth(async (req, res) => {
     { href: '/topicos', nome: 'Tópicos', tag: '01',
       numero: String(n(t.fila)),
       estado: n(t.fila) ? ok(plural(n(t.fila), 'tópico na fila', 'tópicos na fila')) : atencao('fila vazia'),
-      d: 'O que responder a seguir. A pauta automática roda às segundas.' },
+      d: 'O que responder a seguir. A pauta automática roda às sextas e é escrita na segunda.' },
     { href: '/fila#producao', nome: 'Produção', tag: '02',
       numero: rodando ? 'rodando' : String(n(t.escrevendo)),
       estado: rodando ? { classe: 'rodando', texto: 'produzindo agora' }

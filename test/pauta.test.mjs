@@ -122,8 +122,10 @@ test('o cron de pesquisa não dorme mais em modo seed', async () => {
   assert.match(src, /pautaMode\(client, impressions\)/);
   assert.doesNotMatch(src, /Rode scripts\/seed-topics\.mjs/,
     'o cron continua mandando o operador abastecer a fila à mão');
-  assert.match(src, /'approved', NOW\(\)/,
-    "tópico gerado precisa entrar approved — o motor de conteúdo só consome approved");
+  // Sem PAUTA_APROVACAO o tema entra approved (o motor de conteúdo só consome
+  // approved); com ela, entra pending e espera o Tales (test/agente.test.mjs).
+  assert.match(src, /const status = aprovar \? 'approved' : 'pending'/,
+    "tópico gerado precisa entrar approved quando não há aprovação ligada");
   assert.match(src, /assertBudget/, 'geração sem freio de orçamento');
   assert.match(src, /recordUsage/, 'a chamada semanal precisa aparecer no custo');
 });

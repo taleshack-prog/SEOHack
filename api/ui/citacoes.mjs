@@ -6,9 +6,9 @@
 // ninguém faz antes de comprar. Esta tela mostra o mesmo dado sem essas duas
 // distorções:
 //
-//   - as perguntas são as de compra de cada produto (Produtos, ou o bloco
-//     "monitor" de seeds/targets.json), feitas toda terça à Perplexity e ao
-//     Claude pelo cron de citação;
+//   - as perguntas são as de compra de cada produto (Produtos, ou
+//     seeds/monitor.mjs), feitas toda terça à Perplexity e ao Claude pelo
+//     cron de citação;
 //   - todo domínio da casa conta como da casa; só terceiros entram na lista de
 //     concorrentes.
 //
@@ -76,7 +76,7 @@ function blocoPaginas(resultados) {
   ${r.temProduto && r.temFaq ? '' : `<details><summary>JSON-LD sugerido para colar no &lt;head&gt;</summary>
   <pre>${esc(`<script type="application/ld+json">\n${JSON.stringify(r.sugestao, null, 2)}\n</script>`)}</pre>
   <p class="note">Confira nome, descrição e categoria antes de publicar. Preço só entra se estiver
-  cadastrado no bloco "monitor" de seeds/targets.json (campo oferta).</p></details>`}
+  cadastrado no seeds/monitor.mjs (campo oferta).</p></details>`}
 </div>`).join('');
 }
 

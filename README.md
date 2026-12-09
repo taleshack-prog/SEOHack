@@ -218,9 +218,9 @@ com busca na web, no máximo 2 buscas por pergunta, ~US$ 0,02 cada). O que sobra
 do teto de 10 chamadas da Perplexity vai para os tópicos dos artigos, como antes.
 
 - **Perguntas:** campo "Perguntas de quem compra" na tela Produtos e o bloco
-  `monitor.produtos` de `seeds/targets.json`. Com mais perguntas que o teto, a
+  `produtos` de `seeds/monitor.mjs`. Com mais perguntas que o teto, a
   janela anda a cada semana.
-- **Mapa de marca:** `monitor.dominios` e `monitor.nomes`, mais o domínio do
+- **Mapa de marca:** `dominios` e `nomes` de `seeds/monitor.mjs`, mais o domínio do
   cliente e de todo produto com URL própria. Tudo isso é *da casa*; só terceiros
   contam como concorrentes. (A auditoria externa de 08/12/2026 contava Second
   Soul e GenBreed como concorrentes da HTF.)
@@ -230,8 +230,8 @@ do teto de 10 chamadas da Perplexity vai para os tópicos dos artigos, como ante
 - **Lacunas viram pauta:** perguntas em que nenhuma IA citou a casa entram no
   prompt da pauta automática da segunda-feira.
 
-Requer a migração `006_citacao_compra.sql` (`npm run migrate`). O bloco
-`monitor` é lido direto do arquivo, sem `npm run configure`.
+Requer a migração `006_citacao_compra.sql` (`npm run migrate`). O
+`seeds/monitor.mjs` é importado pelo código, sem `npm run configure`.
 
 ## `lib/validate.mjs` roda só aqui
 

@@ -78,7 +78,7 @@ test('com mais perguntas que o teto, a janela anda a cada semana e cobre todas',
 
 test('o teto padrão mantém o monitor barato', () => {
   const mon = monitorDoArquivo('hacktechfarm.com.br');
-  assert.ok(mon, 'seeds/targets.json sem bloco monitor para o hub');
+  assert.ok(mon, 'seeds/monitor.mjs sem monitor para o hub');
   assert.ok(perguntasDeCompra({}, mon).length <= MAX_PERGUNTAS);
   assert.ok(MAX_PERGUNTAS <= 10);
 });
@@ -138,4 +138,21 @@ test('as lacunas entram no prompt da pauta, e sem lacuna o bloco some', () => {
   assert.match(p, /"simulador de genética" \(produto: GenBreed\) — as IAs citaram c\.com/);
   // A regra de não escrever sobre o produto continua no prompt.
   assert.match(p, /nunca\s*\n?sobre o produto/);
+});
+
+// 09/12/2026: o monitor lia seeds/targets.json com createRequire. Local e nos
+// testes funcionava; na Vercel o arquivo não foi empacotado e o cron e a tela
+// /citacoes morreram com "Cannot find module". Código que roda em função só
+// lê dado de seeds/ por import estático de .mjs.
+test('nada em lib/ ou api/ carrega JSON de seeds/ em tempo de execução', async () => {
+  const { readdir, readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  for (const dir of ['../lib/', '../api/', '../api/ui/', '../api/cron/']) {
+    const base = fileURLToPath(new URL(dir, import.meta.url));
+    for (const f of (await readdir(base)).filter((x) => x.endsWith('.mjs'))) {
+      const src = await readFile(base + f, 'utf8');
+      assert.doesNotMatch(src, /createRequire|require\(\s*['"][^'"]*\.json|readFileSync\([^)]*seeds/,
+        `${dir}${f} lê arquivo de dado que a Vercel pode não empacotar`);
+    }
+  }
 });

@@ -17,6 +17,7 @@ import { gerarPauta, ALVO_DA_FILA, MAX_POR_EXECUCAO } from '../../lib/pauta.mjs'
 import { buscar, temChave } from '../../lib/perplexity.mjs';
 import { assertBudget, recordUsage } from '../../lib/budget.mjs';
 import { lacunasDeCitacao } from '../../lib/monitor-ia.mjs';
+import { pautaExigeAprovacao } from '../../lib/agente.mjs';
 
 export { opportunityScore } from '../../lib/score.mjs';
 
@@ -82,7 +83,7 @@ async function pautaMode(client, impressions) {
   const existentes = [...naFila.map((t) => t.topic), ...publicados.map((a) => a.title)];
 
   // Perguntas de compra sem citação da casa nas últimas duas semanas. O cron
-  // de citação roda na terça; este, na segunda — então lê a medição anterior.
+  // de citação roda na terça; este, na sexta (desde 09/12) — lê a medição da semana.
   // Sem a migração 006 a coluna não existe: a pauta segue sem as lacunas em
   // vez de morrer por causa de um insumo opcional.
   let lacunas = [];
@@ -112,16 +113,23 @@ async function pautaMode(client, impressions) {
              processed: 0, succeeded: 0, error: r.erro };
   }
 
+  // 'approved' e não 'pending': o modo gsc insere pending e o motor de
+  // conteúdo só consome approved — por isso um tópico descoberto sozinho
+  // ainda esperava um clique. Pauta gerada já entra pronta para escrever.
+  //
+  // 09/12/2026: com PAUTA_APROVACAO=agente o clique volta, de propósito. O
+  // tema entra 'pending', o agente de gestão leva a pauta ao Tales, e só o
+  // que ele aprovar vira artigo na segunda (lib/agente.mjs).
+  const aprovar = !pautaExigeAprovacao();
+  const status = aprovar ? 'approved' : 'pending';
+
   let inserted = 0;
   for (const t of r.aceitos) {
-    // 'approved' e não 'pending': o modo gsc insere pending e o motor de
-    // conteúdo só consome approved — por isso um tópico descoberto sozinho
-    // ainda esperava um clique. Pauta gerada já entra pronta para escrever.
     const rows = await sql`
       INSERT INTO topics (client_id, topic, cluster, source, keyword_type,
                           search_volume, opportunity_score, status, approved_at)
       VALUES (${client.id}, ${t.topico}, ${t.cluster}, 'seed', ${t.tipo},
-              0, ${t.score}, 'approved', NOW())
+              0, ${t.score}, ${status}, ${aprovar ? new Date() : null})
       ON CONFLICT (client_id, topic_norm) DO NOTHING
       RETURNING id`;
     if (rows.length) inserted++;
@@ -131,6 +139,7 @@ async function pautaMode(client, impressions) {
     mode: 'pauta',
     blogImpressions: impressions,
     queueDepth: count + inserted,
+    aguardandoAprovacao: !aprovar,
     // processed é quantos CANDIDATOS foram avaliados, não quantos passaram.
     // Com processed = aceitos, "fila cheia" e "avaliei catorze e reprovei
     // todos" viravam a mesma linha no pipeline_runs: zero processados, zero

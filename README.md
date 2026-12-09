@@ -228,10 +228,33 @@ do teto de 10 chamadas da Perplexity vai para os tópicos dos artigos, como ante
   concorrentes reais, lacunas e a checagem das páginas de produto (JSON-LD
   SoftwareApplication e FAQPage prontos para colar).
 - **Lacunas viram pauta:** perguntas em que nenhuma IA citou a casa entram no
-  prompt da pauta automática da segunda-feira.
+  prompt da pauta automática (sexta-feira).
 
 Requer a migração `006_citacao_compra.sql` (`npm run migrate`). O
 `seeds/monitor.mjs` é importado pelo código, sem `npm run configure`.
+
+## Gestão pelo agente (aprovação do Tales)
+
+Desde 09/12/2026 o SEOHack pode ser gerenciado pelo Claude no projeto de
+marketing da HTF: o agente lê o estado, monta a pauta da semana e leva a
+decisão ao Tales. Só o que ele aprovar vira artigo.
+
+- **`GET /api/agente/estado`** (`?dominio=` opcional): temas esperando, fila
+  aprovada, artigos segurados com as lacunas e o link de revisão, temas presos,
+  publicados em 30 dias, Search Console 30 dias, citações de compra 14 dias,
+  última execução de cada cron, custo do mês e produtos sem descrição.
+- **`POST /api/agente/acao`** `{acao: "aprovar"|"recusar", ids: [...], motivo}`:
+  só mexe em tema `pending`. O agente não publica, não edita artigo e não muda
+  configuração.
+- Autenticação: `Authorization: Bearer $AGENTE_TOKEN` (mínimo 24 caracteres).
+  Sem a variável, as duas rotas respondem 503.
+- **`PAUTA_APROVACAO=agente`**: a pesquisa passa a inserir tema `pending` em vez
+  de `approved`. Sem ela, nada muda.
+
+Calendário: pesquisa **sexta 21h UTC** (18h de Brasília), resumo por e-mail às
+23h UTC, o agente traz a pauta no fim de semana, e o cron de conteúdo escreve
+os aprovados **segunda 9h UTC**. Tema não aprovado não é escrito; os da Fila
+também podem ser aprovados pelo painel, como antes.
 
 ## `lib/validate.mjs` roda só aqui
 

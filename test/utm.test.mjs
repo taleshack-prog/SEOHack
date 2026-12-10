@@ -29,7 +29,7 @@ test('link interno, de fora do ecossistema ou já com UTM fica como veio', () =>
   assert.equal(comUtm('https://vercel.com/docs', hub), 'https://vercel.com/docs');
   const manual = 'https://posthink.com.br/?utm_source=linkedin&utm_medium=post&utm_campaign=posthink';
   assert.equal(comUtm(manual, hub), manual);
-  assert.equal(comUtm('mailto:hacktechfarm@proton.me', hub), 'mailto:hacktechfarm@proton.me');
+  assert.equal(comUtm('mailto:hacktechfarm@pm.me', hub), 'mailto:hacktechfarm@pm.me');
 });
 
 test('origem padrão: hub no hub, nome do app no blog do app', () => {

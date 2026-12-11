@@ -89,6 +89,16 @@ export const MONITORES = {
         ]
       },
       {
+        "nome": "Loja HTF: skills e apostila para Claude",
+        "url": "https://hacktechfarm.com.br/loja",
+        "sobre": "Apostila Claude do zero ao avançado e pacotes de skills prontas para o Claude em português (iniciante, dev e empreendedor), mais um template de SaaS com o Claude Code configurado.",
+        "perguntas": [
+          "onde comprar skills prontas para o claude em português",
+          "apostila de claude ai em português para iniciantes",
+          "template next.js com claude code configurado"
+        ]
+      },
+      {
         "nome": "ArtHack",
         "perguntas": [
           "onde comprar arte contemporânea de artista de porto alegre"

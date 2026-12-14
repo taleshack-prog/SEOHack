@@ -246,6 +246,9 @@ decisão ao Tales. Só o que ele aprovar vira artigo.
 - **`POST /api/agente/acao`** `{acao: "aprovar"|"recusar", ids: [...], motivo}`:
   só mexe em tema `pending`. O agente não publica, não edita artigo e não muda
   configuração.
+- **`POST /api/agente/acao`** `{acao: "sugerir", temas: [{topico, cluster, tipo}]}`:
+  cria tema `pending` (no máximo 10 por chamada; tema já existente fica como
+  está). Serve para pauta pedida no meio da semana; ainda depende de aprovação.
 - Autenticação: `Authorization: Bearer $AGENTE_TOKEN` (mínimo 24 caracteres).
   Sem a variável, as duas rotas respondem 503.
 - **`PAUTA_APROVACAO=agente`**: a pesquisa passa a inserir tema `pending` em vez

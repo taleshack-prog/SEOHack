@@ -123,3 +123,33 @@ test('calendário: pesquisa na sexta, antes do resumo; conteúdo na segunda', as
   assert.equal(s('/api/cron/content'), '0 9 * * 1');
   assert.ok(j.functions['api/agente/estado.mjs']);
 });
+
+// --- sugerir (14/12/2026) ---
+const { temasDoCorpo } = await import('../lib/agente.mjs');
+
+test('temas: limpa, deduplica, tipo válido, máximo 10', () => {
+  const r = temasDoCorpo([
+    { topico: '  prompts   para advogados ', cluster: 'Claude Já', tipo: 'commercial' },
+    { topico: 'Prompts para advogados', cluster: 'x' },
+    { topico: 'curto' },
+    { topico: 'como instalar skills no Claude', tipo: 'drop table', pilar: 'sim' },
+  ]);
+  assert.deepEqual(r, [
+    { topico: 'prompts para advogados', cluster: 'claude-ja', tipo: 'commercial', pilar: false },
+    { topico: 'como instalar skills no Claude', cluster: null, tipo: 'informational', pilar: false },
+  ]);
+  assert.equal(temasDoCorpo(Array.from({ length: 15 }, (_, i) => ({ topico: `tema número ${i}` }))).length, 10);
+  assert.deepEqual(temasDoCorpo('x'), []);
+});
+
+test('sugerir: insere só pending e não sobrescreve tema existente', async () => {
+  process.env.AGENTE_TOKEN = TOKEN;
+  QUERIES.length = 0;
+  const res = fakeRes();
+  await acao(req({ method: 'POST', body: { acao: 'sugerir', temas: [{ topico: 'prompts para professores', cluster: 'claude', tipo: 'commercial' }] } }), res);
+  assert.equal(res.statusCode, 200);
+  const ins = QUERIES.find((x) => /INSERT INTO topics/.test(x.q));
+  assert.match(ins.q, /'pending'/);
+  assert.match(ins.q, /ON CONFLICT \(client_id, topic_norm\) DO NOTHING/);
+  assert.doesNotMatch(ins.q, /'approved'/);
+});

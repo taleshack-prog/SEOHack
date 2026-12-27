@@ -163,6 +163,10 @@ test('a tela de revisão renderiza para artigo publicado', async () => {
   assert.equal(res.statusCode, 200);
   assert.match(res.body, /Republicar/);
   assert.match(res.body, /name="markdown"/);
+  // 27/12/2026: artigo no ar também edita título e descrições.
+  assert.match(res.body, /name="title"/);
+  assert.match(res.body, /name="description"/);
+  assert.match(res.body, /name="summary"/);
 });
 
 test('a tela de login renderiza sem sessão', async () => {
@@ -235,6 +239,23 @@ test('edição que INTRODUZ problema continua bloqueada', async () => {
   await mod.default(reqPost({ slug: 'artigo-de-teste', acao: 'publicar', markdown: ruim }), res);
   assert.equal(res.statusCode, 422);
   assert.match(res.body, /Sua edição introduziu um problema/);
+});
+
+test('republicar com título vazio é recusado com mensagem clara', async () => {
+  const mod = await import('../api/ui/review.mjs');
+  const res = fakeRes();
+  await mod.default(reqPost({ slug: 'artigo-de-teste', acao: 'publicar', markdown: CORPO_BASE,
+                              title: ' ' }), res);
+  assert.equal(res.statusCode, 422);
+  assert.match(res.body, /Título: use de 10 a 120 caracteres/);
+});
+
+test('republicar com título novo grava título e descrição na tabela', async () => {
+  const mod = await import('../api/ui/review.mjs');
+  const res = fakeRes();
+  await mod.default(reqPost({ slug: 'artigo-de-teste', acao: 'publicar', markdown: CORPO_BASE,
+    title: 'Título corrigido do artigo', description: 'd'.repeat(80), summary: 's'.repeat(80) }), res);
+  assert.equal(res.statusCode, 302, res.body.slice(0, 300));
 });
 
 test('salvar sem publicar grava sem validar', async () => {

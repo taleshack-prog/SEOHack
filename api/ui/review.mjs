@@ -24,6 +24,7 @@ import { validateArticle, findUnsourcedStats, productForCluster } from '../../li
 import { garantirLinks } from '../../lib/cluster-links.mjs';
 import { publish as publishViaAdapter } from '../../lib/adapters/index.mjs';
 import { page, send, esc } from '../../lib/ui.mjs';
+import { sugestaoDe, metaDoCorpo } from '../../lib/meta-artigo.mjs';
 
 async function load(clientId, slug) {
   const [a] = await sql`
@@ -40,8 +41,22 @@ function marcar(trecho, numero) {
   return i < 0 ? t : `${t.slice(0, i)}<mark>${n}</mark>${t.slice(i + n.length)}`;
 }
 
-function render(article, { erro = null, aviso = null, cliente = null, texto = false } = {}) {
+function render(article, { erro = null, aviso = null, cliente = null, texto = false, dominio = '' } = {}) {
   const jaPublicado = article.status === 'published';
+  // Artigo no ar: título e descrições também são editáveis (lib/meta-artigo.mjs).
+  const fm = article.frontmatter || {};
+  const sugestao = jaPublicado ? sugestaoDe(dominio, article.slug, fm) : null;
+  const val = (k) => (sugestao ? sugestao[k] : fm[k]) ?? (k === 'title' ? article.title : k === 'description' ? article.description : '') ?? '';
+  const camposMeta = jaPublicado ? `
+  ${sugestao ? `<p class="note" style="border-left:3px solid var(--warn);padding-left:10px">
+    Há uma correção pronta para o título e as descrições deste artigo (já preenchida abaixo).
+    Confira e clique em <strong>Republicar</strong>.</p>` : ''}
+  <label class="note" for="m-title">Título (aparece no Google e no topo da página)</label>
+  <input id="m-title" name="title" value="${esc(val('title'))}" style="width:100%">
+  <label class="note" for="m-desc">Descrição (o texto embaixo do título no Google)</label>
+  <textarea id="m-desc" name="description" rows="2" style="width:100%">${esc(val('description'))}</textarea>
+  <label class="note" for="m-sum">Resumo (cartão ao compartilhar o link)</label>
+  <textarea id="m-sum" name="summary" rows="2" style="width:100%">${esc(val('summary'))}</textarea>` : '';
   const parts = splitForReview(article.markdown || '');
   const corpo = parts.map((p) => p.type === 'text'
     ? esc(p.content)
@@ -102,6 +117,7 @@ ${painelNumeros}
 
 <form method="POST" action="/api/ui/review">
   <input type="hidden" name="slug" value="${esc(article.slug)}">
+  ${camposMeta}
   ${editor
     ? `<textarea name="markdown" class="ms editor" rows="30">${esc(article.markdown || '')}</textarea>`
     : `<div class="ms">${corpo}</div>`}
@@ -127,7 +143,7 @@ export default comErro(requireAuth(async (req, res) => {
     const article = slug && await load(client.id, slug);
     if (!article) return send(res, page({ title: 'Não encontrado',
       body: '<h1 class="lede">Este artigo não existe.</h1><p class="sub"><a href="/fila">Voltar para a fila</a></p>' }), 404);
-    return send(res, render(article, { cliente: client.name,
+    return send(res, render(article, { cliente: client.name, dominio: client.domain,
                                        texto: req.query?.texto === '1' }));
   }
 
@@ -198,6 +214,17 @@ export default comErro(requireAuth(async (req, res) => {
     updatedAt: agora,
   };
 
+  // Artigo no ar: título e descrições vêm do formulário (sem mudar a URL).
+  if (jaEstavaPublicado) {
+    const m = metaDoCorpo(body, frontmatter);
+    if (!m.ok) {
+      const digitado = { ...frontmatter, title: body.title, description: body.description, summary: body.summary };
+      return send(res, render({ ...article, markdown, frontmatter: digitado },
+        { erro: m.erro, cliente: client.name }), 422);
+    }
+    Object.assign(frontmatter, m.meta);
+  }
+
   // A lista de artigos já publicados PRECISA vir junto: sem ela o validador
   // volta a exigir 2 links internos, o que é impossível num blog vazio. O
   // content-engine já fazia isso; aqui ficou de fora, e o artigo passou na
@@ -258,6 +285,8 @@ export default comErro(requireAuth(async (req, res) => {
     await sql`
       UPDATE articles
          SET markdown = ${markdown}, frontmatter = ${JSON.stringify(frontmatter)},
+             title = ${frontmatter.title || article.title},
+             description = ${frontmatter.description || article.description},
              operator_notes = ${JSON.stringify(notas)},
              status = 'published', word_count = ${check.stats.words},
              operator_note_filled_at = NOW(), reviewed_at = NOW(), reviewed_by = 'dashboard',

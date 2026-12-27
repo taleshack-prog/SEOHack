@@ -281,3 +281,28 @@ test('publicação com lote vazio ainda escreve índice e sitemap', async () => 
   assert.deepEqual(r.committed, []);
   mock.restoreAll();
 });
+
+// 27/12/2026: autor e publisher apontam para as entidades que os sites da casa
+// declaram, e não para uma Organization nova com o nome do cliente.
+test('identidade: publisher e autor com @id da casa, inclusive no blog do Posthink', async () => {
+  const { identidadeDo } = await import('../lib/identidade.mjs');
+  const id = identidadeDo('posthink.com.br', {});
+  const ld = buildJsonLd({ frontmatter: { ...fm, author: 'Tales Hack' }, html: '', url: 'u',
+    siteName: 'Posthink', authorUrl: id.authorUrl, logoUrl: id.logoUrl,
+    orgId: id.orgId, orgName: id.orgName, authorId: id.authorId });
+  const post = ld['@graph'][0];
+  assert.equal(post.publisher['@id'], 'https://hacktechfarm.com.br/#org');
+  assert.equal(post.publisher.name, 'Hack Tech Farm');
+  assert.equal(post.author['@id'], 'https://hacktechfarm.com.br/#tales-hack');
+  assert.equal(post.author.url, 'https://hacktechfarm.com.br/tales-hack');
+});
+
+test('identidade: adapter_config vence o arquivo, domínio desconhecido fica sem @id', async () => {
+  const { identidadeDo } = await import('../lib/identidade.mjs');
+  assert.equal(identidadeDo('www.hacktechfarm.com.br').orgId, 'https://hacktechfarm.com.br/#org');
+  assert.equal(identidadeDo('hacktechfarm.com.br', { orgId: 'https://x/#o' }).orgId, 'https://x/#o');
+  assert.deepEqual(identidadeDo('cliente.com', {}), {});
+  const ld = buildJsonLd({ frontmatter: fm, html: '', url: 'u', siteName: 's' });
+  assert.equal(ld['@graph'][0].publisher['@id'], undefined);
+  assert.equal(ld['@graph'][0].publisher.name, 's');
+});

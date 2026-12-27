@@ -72,7 +72,9 @@ export default comErro(requireAuth(async (req, res) => {
   const rodando = run?.status === 'running'
     && (Date.now() - new Date(run.started_at)) < 15 * 60 * 1000;
 
-  const publicados = await sql`
+  // A consulta devolve uma LISTA com uma linha; sem desestruturar,
+  // publicados.n era sempre undefined e a contagem nunca aparecia.
+  const [publicados = { n: 0 }] = await sql`
     SELECT COUNT(*)::int AS n FROM articles
      WHERE client_id = ${client.id} AND status = 'published'`;
 
@@ -115,6 +117,8 @@ export default comErro(requireAuth(async (req, res) => {
     text: `Republicado. ${req.query.republicado} foi regravado no site.`
         + (req.query.pendente ? ` Continua com pendências anteriores: ${req.query.pendente}.` : ''),
     bad: Boolean(req.query.pendente) };
+  else if (req.query?.refeitas) flash = {
+    text: `${req.query.refeitas} página(s) refeitas com o modelo atual. O site atualiza em alguns minutos, depois do build.` };
   else if (req.query?.clusters === 'ja-sincronizado') flash = { text: 'Todos os pilares já estavam sincronizados.' };
   else if (req.query?.clusters) flash = { text: `Pilares atualizados com links para os satélites (${req.query.clusters}).` };
   else if (!rodando && run && run.items_succeeded < run.items_processed) {
@@ -218,6 +222,17 @@ ${presos.length ? `<h2 class="sec">Tópicos presos</h2>
   </div>
   <form method="POST" action="/api/ui/destravar" style="margin-left:auto">
     <button type="submit">Devolver à fila</button>
+  </form>
+</div>` : ''}
+
+${publicados.n ? `<div class="running">
+  <div>
+    <strong>Refazer páginas publicadas</strong>
+    <span class="note">Regrava as ${plural(publicados.n, 'página', 'páginas')} com o modelo atual (cabeçalho, rodapé, dados estruturados).
+    Não muda texto, não chama a IA e não custa nada.</span>
+  </div>
+  <form method="POST" action="/api/ui/rerender" style="margin-left:auto">
+    <button type="submit">Refazer</button>
   </form>
 </div>` : ''}
 

@@ -1,5 +1,6 @@
 // Fila. A pergunta que esta tela responde é uma só: o que está parado esperando
 // o Tales? Depois disso, o que ele pode mandar produzir.
+import { ehNotaDeAprovacao } from '../../lib/agente.mjs';
 import { requireAuth } from '../../lib/auth.mjs';
 import { comErro } from '../../lib/erro.mjs';
 import { sql } from '../../lib/db.mjs';
@@ -121,7 +122,12 @@ export default comErro(requireAuth(async (req, res) => {
     text: `${req.query.refeitas} página(s) refeitas com o modelo atual. O site atualiza em alguns minutos, depois do build.` };
   else if (req.query?.clusters === 'ja-sincronizado') flash = { text: 'Todos os pilares já estavam sincronizados.' };
   else if (req.query?.clusters) flash = { text: `Pilares atualizados com links para os satélites (${req.query.clusters}).` };
-  else if (!rodando && run && run.items_succeeded < run.items_processed) {
+  else if (!rodando && run && run.items_succeeded < run.items_processed
+           // 27/12/2026: o aviso ficava para sempre. A produção de 21/12 mandou
+           // os 2 artigos para a revisão, o Tales publicou no dia seguinte, e a
+           // faixa vermelha continuou na tela por quase uma semana. Artigo
+           // publicado depois do início da produção = o problema foi resolvido.
+           && !noAr.some((a) => a.first_published_at && new Date(a.first_published_at) > new Date(run.started_at))) {
     // 'partial' = rodou, gastou tokens, e nada foi publicado. Sem este aviso o
     // operador via só o contador de custo subir, sem saber o porquê.
     flash = { text: `Produção sem resultado: ${run.error_message || 'sem detalhe registrado'}`, bad: true };
@@ -241,7 +247,9 @@ ${topics.length ? `<table>
   <thead><tr><th>Tópico</th><th>Cluster</th><th>Score</th><th></th></tr></thead>
   <tbody>${topics.map((t) => `<tr>
     <td>${esc(t.topic)} ${t.is_pillar ? '<span class="pill pillar">pilar</span>' : ''}
-      ${t.status_reason ? `<span class="failed-why">falhou: ${esc(t.status_reason)}</span>` : ''}</td>
+      ${t.status_reason ? (ehNotaDeAprovacao(t.status_reason)
+        ? `<span class="note">${esc(t.status_reason)}</span>`
+        : `<span class="failed-why">falhou: ${esc(t.status_reason)}</span>`) : ''}</td>
     <td class="num">${esc(t.cluster || '—')}</td>
     <td class="num">${esc(t.opportunity_score || '—')}</td>
     <td class="num"><div class="row-actions">

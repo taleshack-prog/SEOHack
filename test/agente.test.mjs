@@ -153,3 +153,12 @@ test('sugerir: insere só pending e não sobrescreve tema existente', async () =
   assert.match(ins.q, /ON CONFLICT \(client_id, topic_norm\) DO NOTHING/);
   assert.doesNotMatch(ins.q, /'approved'/);
 });
+
+test('nota de aprovação do agente não aparece como falha na fila', async () => {
+  const { ehNotaDeAprovacao } = await import('../lib/agente.mjs');
+  assert.ok(ehNotaDeAprovacao('aprovado pelo Tales via agente: pauta de 25/12'));
+  assert.ok(ehNotaDeAprovacao('sugerido pelo agente, espera aprovação'));
+  assert.equal(ehNotaDeAprovacao('produção interrompida — devolvido à fila'), false);
+  assert.equal(ehNotaDeAprovacao('timeout da Anthropic'), false);
+  assert.equal(ehNotaDeAprovacao(''), false);
+});

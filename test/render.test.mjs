@@ -306,3 +306,12 @@ test('identidade: adapter_config vence o arquivo, domínio desconhecido fica sem
   assert.equal(ld['@graph'][0].publisher['@id'], undefined);
   assert.equal(ld['@graph'][0].publisher.name, 's');
 });
+
+test('pergunta de FAQ sem resposta não gruda na seguinte (31/12/2026)', () => {
+  const resp = 'Nem sempre. O formato é o mesmo, mas cada ambiente carrega a skill de um jeito.';
+  const html = '<h2>Perguntas Frequentes</h2>'
+    + '<h3>Preciso de plano pago?</h3>\n'
+    + '<h3>Funciona nos dois?</h3>\n<p>' + resp + '</p>';
+  const faq = extractFaq(html);
+  assert.deepEqual(faq, [{ question: 'Funciona nos dois?', answer: resp }]);
+});

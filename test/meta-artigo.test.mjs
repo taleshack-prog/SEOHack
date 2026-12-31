@@ -41,3 +41,74 @@ test('frontmatter com a correção continua válido', () => {
   const r = validateArticle({ slug: SLUG, frontmatter: fm, markdown: 'texto' }, {});
   assert.deepEqual(r.errors.filter((e) => e.rule.startsWith('frontmatter')), []);
 });
+
+// 31/12/2026: correção do corpo por seção (guia de skills).
+import { aplicarCorpo } from '../lib/meta-artigo.mjs';
+import { SLUG_SKILLS, CORRECAO_SKILLS } from '../lib/correcoes/skills-claude.mjs';
+
+const MD = [
+  '## Primeira',
+  'Texto um.',
+  '',
+  '## Segunda',
+  'Texto velho.',
+  '',
+  '```',
+  '# não é título',
+  '```',
+  '',
+  'Mais texto velho.',
+  '',
+  '## Terceira',
+  'Fica igual.',
+  '',
+  '## Perguntas Frequentes',
+  '',
+  '### Pergunta A?',
+  '',
+  '### Pergunta B?',
+  'Resposta B.',
+].join('\n');
+
+test('aplicarCorpo troca só a seção, ignora # dentro de código e é idempotente', () => {
+  const ops = [
+    { inicio: 'Resposta curta aqui.' },
+    { secao: 'Segunda', titulo: 'Segunda nova', texto: 'Texto novo.' },
+    { secao: 'Pergunta A?', texto: 'Resposta A.' },
+    { secao: 'Não existe', texto: 'x' },
+  ];
+  const r = aplicarCorpo(MD, ops);
+  assert.deepEqual(r.faltando, ['Não existe']);
+  assert.match(r.markdown, /^Resposta curta aqui\.\n\n## Primeira/);
+  assert.match(r.markdown, /## Segunda nova\n\nTexto novo\.\n\n## Terceira\nFica igual\./);
+  assert.doesNotMatch(r.markdown, /Texto velho|não é título/);
+  assert.match(r.markdown, /### Pergunta A\?\n\nResposta A\.\n\n### Pergunta B\?\nResposta B\./);
+  assert.equal(aplicarCorpo(r.markdown, ops).markdown, r.markdown);
+});
+
+test('sugestão de corpo aparece até ser aplicada', () => {
+  const fm = { title: 'Como Instalar Skills no Claude: Guia Passo a Passo' };
+  const md = '## Passo a Passo: Instalando uma Skill no Claude.ai\nVago.\n\n## Fim\nok';
+  const s = sugestaoDe('hacktechfarm.com.br', SLUG_SKILLS, fm, md);
+  assert.ok(s.markdown.includes('Upload plugin'));
+  const fmNovo = { title: s.title, description: s.description, summary: s.summary };
+  assert.equal(sugestaoDe('hacktechfarm.com.br', SLUG_SKILLS, fmNovo, s.markdown), null);
+});
+
+test('correção do guia de skills: faixas, FAQ citável e caminhos certos', () => {
+  const c = CORRECAO_SKILLS;
+  for (const k of Object.keys(LIMITES_META)) {
+    const [min, max] = LIMITES_META[k];
+    assert.ok(c[k].length >= min && c[k].length <= max, `${k} fora da faixa: ${c[k].length}`);
+  }
+  const tudo = c.corpo.map((o) => o.texto || o.inicio).join('\n');
+  assert.match(tudo, /~\/\.claude\/skills\//);
+  assert.match(tudo, /Plugins > Add > Upload plugin/);
+  assert.match(tudo, /\/reload-skills/);
+  assert.doesNotMatch(tudo, /Configurações > Capacidades > Skills/);
+  // Respostas do FAQ precisam caber na faixa do JSON-LD (lib/render.mjs).
+  for (const o of c.corpo.filter((x) => x.secao?.endsWith('?'))) {
+    assert.ok(o.texto.length >= 40 && o.texto.length <= 800, o.secao);
+    assert.ok(!o.texto.includes('\n'), `${o.secao}: resposta de FAQ em um parágrafo só`);
+  }
+});

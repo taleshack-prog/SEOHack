@@ -45,12 +45,21 @@ function render(article, { erro = null, aviso = null, cliente = null, texto = fa
   const jaPublicado = article.status === 'published';
   // Artigo no ar: título e descrições também são editáveis (lib/meta-artigo.mjs).
   const fm = article.frontmatter || {};
-  const sugestao = jaPublicado ? sugestaoDe(dominio, article.slug, fm) : null;
-  const val = (k) => (sugestao ? sugestao[k] : fm[k]) ?? (k === 'title' ? article.title : k === 'description' ? article.description : '') ?? '';
+  const sugestao = jaPublicado ? sugestaoDe(dominio, article.slug, fm, article.markdown || '') : null;
+  const val = (k) => sugestao?.[k] ?? fm[k] ?? (k === 'title' ? article.title : k === 'description' ? article.description : '') ?? '';
+  // Correção de corpo: o editor abre com o texto já corrigido. Nada é gravado
+  // até o operador clicar em Republicar (ou Salvar).
+  const markdownEditor = sugestao?.markdown ?? article.markdown ?? '';
+  const oQue = sugestao?.markdown
+    ? 'o texto, o título e as descrições deste artigo (já preenchidos abaixo)'
+    : 'o título e as descrições deste artigo (já preenchidos abaixo)';
+  const faltando = sugestao?.faltando?.length
+    ? `<br>Não encontrei no texto atual ${sugestao.faltando.length === 1 ? 'a seção' : 'as seções'}
+       ${sugestao.faltando.map((t) => `<strong>${esc(t)}</strong>`).join(', ')}: essa parte da correção ficou de fora.` : '';
   const camposMeta = jaPublicado ? `
   ${sugestao ? `<p class="note" style="border-left:3px solid var(--warn);padding-left:10px">
-    Há uma correção pronta para o título e as descrições deste artigo (já preenchida abaixo).
-    Confira e clique em <strong>Republicar</strong>.</p>` : ''}
+    Há uma correção pronta para ${oQue}.
+    Confira e clique em <strong>Republicar</strong>.${faltando}</p>` : ''}
   <label class="note" for="m-title">Título (aparece no Google e no topo da página)</label>
   <input id="m-title" name="title" value="${esc(val('title'))}" style="width:100%">
   <label class="note" for="m-desc">Descrição (o texto embaixo do título no Google)</label>
@@ -119,7 +128,7 @@ ${painelNumeros}
   <input type="hidden" name="slug" value="${esc(article.slug)}">
   ${camposMeta}
   ${editor
-    ? `<textarea name="markdown" class="ms editor" rows="30">${esc(article.markdown || '')}</textarea>`
+    ? `<textarea name="markdown" class="ms editor" rows="30">${esc(markdownEditor)}</textarea>`
     : `<div class="ms">${corpo}</div>`}
   <div class="actions">
     <button type="submit" name="acao" value="publicar">${jaPublicado ? 'Republicar' : 'Publicar artigo'}</button>

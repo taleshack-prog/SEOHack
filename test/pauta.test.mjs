@@ -357,7 +357,7 @@ test('o limite de tokens comporta catorze temas', async () => {
   const { readFile } = await import('node:fs/promises');
   const { fileURLToPath } = await import('node:url');
   const src = await readFile(fileURLToPath(new URL('../lib/pauta.mjs', import.meta.url)), 'utf8');
-  const m = src.match(/maxTokens: (\d+)/);
+  const m = src.match(/MAX_TOKENS_PAUTA = (\d+)/);
   assert.ok(Number(m[1]) >= 4000, `maxTokens ${m[1]} corta a resposta de ${CANDIDATOS} temas`);
   assert.match(src, /parseJson\(r\.text, r\.stopReason\)/,
     'sem o stopReason o parseJson chama resposta cortada de "não contém JSON"');
@@ -413,4 +413,13 @@ test('o motor escreve uma vez por semana', async () => {
   const cfg = JSON.parse(await readFile(fileURLToPath(new URL('../vercel.json', import.meta.url)), 'utf8'));
   const content = cfg.crons.find((c) => c.path === '/api/cron/content');
   assert.equal(content.schedule, '0 9 * * 1');
+});
+
+test('a pauta pede folga de tokens (corte em 01/01/2027 com 6000)', async () => {
+  const { gerarPauta, MAX_TOKENS_PAUTA } = await import('../lib/pauta.mjs');
+  let pedido = null;
+  const completeImpl = async (o) => { pedido = o.maxTokens; return { text: '{"temas":[]}', stopReason: 'end_turn' }; };
+  await gerarPauta({ produtos: [], clusters: [], existentes: [] }, { completeImpl });
+  assert.equal(pedido, MAX_TOKENS_PAUTA);
+  assert.ok(MAX_TOKENS_PAUTA >= 16000);
 });
